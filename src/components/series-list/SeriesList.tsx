@@ -180,9 +180,9 @@ export const SeriesList: FC<{
         <div
           data-tag="series-list__reorder-tip-collapse"
           className={clsx(
-            'grid transition-[grid-template-rows,opacity,margin-top] duration-300 ease-out',
+            'grid transition-[grid-template-rows,opacity,margin-top] duration-200 ease-out',
             tipExit ? 'mt-0 grid-rows-[0fr] opacity-0' : 'mt-4 grid-rows-[1fr] opacity-100',
-            tipExit === 'afterDrop' && 'delay-300',
+            tipExit === 'afterDrop' && 'delay-100',
           )}
           onTransitionEnd={event => {
             if (event.target === event.currentTarget && event.propertyName === 'grid-template-rows') {
