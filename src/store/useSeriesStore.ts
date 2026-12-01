@@ -104,7 +104,7 @@ export const useSeriesStore = create<SeriesStore & SeriesActions>()(
               onSuccess(newSeries) {
                 set(
                   draft => {
-                    draft.seriesData = draft.seriesData ? [...draft.seriesData, newSeries] : [newSeries];
+                    draft.seriesData = draft.seriesData ? [newSeries, ...draft.seriesData] : [newSeries];
                     draft.trackingSeriesMap[newSeries.id] = true;
 
                     if (!draft.trackingSeriesData) {
@@ -114,7 +114,7 @@ export const useSeriesStore = create<SeriesStore & SeriesActions>()(
                     draft.trackingSeriesData[newSeries.id] = createTrackingSeriesData(newSeries);
 
                     if (!draft.seriesOrder.ids.includes(newSeries.id)) {
-                      draft.seriesOrder.ids.push(newSeries.id);
+                      draft.seriesOrder.ids.unshift(newSeries.id);
                       draft.seriesOrder.updatedAt = getISODateNow();
                     }
 
