@@ -30,6 +30,7 @@ interface SeenitDebug {
   showFooter: () => void;
   hideFooter: () => void;
   toggleFooter: () => void;
+  resetReorderTip: () => void;
 }
 
 declare global {
@@ -131,6 +132,12 @@ const toggleFooter = (): void => {
   console.log('📺', `Seenit Footer ${useSettingsStore.getState().isFooterVisible ? 'shown' : 'hidden'}`);
 };
 
+// Re-show the one-time "drag to reorder" tip in the series list.
+const resetReorderTip = (): void => {
+  useSettingsStore.getState().setReorderTipSeen(false);
+  console.log('📺', 'Seenit Reorder tip reset');
+};
+
 // Print available commands. Keep in sync with SeenitDebug.
 const help = (): void => {
   console.table([
@@ -147,6 +154,7 @@ const help = (): void => {
     { cmd: 'showFooter()', logs: 'confirmation', purpose: 'show the popup footer links' },
     { cmd: 'hideFooter()', logs: 'confirmation', purpose: 'hide the popup footer links' },
     { cmd: 'toggleFooter()', logs: 'confirmation', purpose: 'toggle the popup footer links' },
+    { cmd: 'resetReorderTip()', logs: 'confirmation', purpose: 're-show the one-time drag to reorder tip' },
   ]);
 };
 
@@ -161,5 +169,6 @@ if (typeof window !== 'undefined') {
     showFooter,
     hideFooter,
     toggleFooter,
+    resetReorderTip,
   };
 }

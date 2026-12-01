@@ -7,15 +7,18 @@ const SETTINGS_STORE_VERSION = 1;
 
 type SettingsStore = {
   isFooterVisible: boolean;
+  isReorderTipSeen: boolean;
 };
 
 type SettingsActions = {
   setFooterVisible: (isFooterVisible: boolean) => void;
   toggleFooter: () => void;
+  setReorderTipSeen: (isReorderTipSeen: boolean) => void;
 };
 
 const initialState: SettingsStore = {
   isFooterVisible: true,
+  isReorderTipSeen: false,
 } as const;
 
 export const useSettingsStore = create<SettingsStore & SettingsActions>()(
@@ -25,6 +28,7 @@ export const useSettingsStore = create<SettingsStore & SettingsActions>()(
         ...initialState,
         setFooterVisible: (isFooterVisible: boolean) => set({ isFooterVisible }, false, 'setFooterVisible'),
         toggleFooter: () => set({ isFooterVisible: !get().isFooterVisible }, false, 'toggleFooter'),
+        setReorderTipSeen: (isReorderTipSeen: boolean) => set({ isReorderTipSeen }, false, 'setReorderTipSeen'),
       }),
       {
         name: SETTINGS_STORAGE_NAME,
