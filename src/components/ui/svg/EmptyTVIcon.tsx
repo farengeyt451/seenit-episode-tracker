@@ -8,15 +8,13 @@ export const EmptyTVIcon: FC = (): JSX.Element => {
   const colors =
     theme === Theme.Dark
       ? {
-          frame: '#4f46e5',
-          body: '#23272f',
+          frame: '#e8c77a',
           screen: '#1e293b',
           face: '#64748b',
           stand: '#64748b',
         }
       : {
-          frame: '#4f46e5',
-          body: '#94a3b8',
+          frame: '#c9963f',
           screen: '#94a3b8',
           face: '#334155',
           stand: '#64748b',
@@ -37,7 +35,7 @@ export const EmptyTVIcon: FC = (): JSX.Element => {
         width="90"
         height="60"
         rx="10"
-        fill={colors.body}
+        fill={colors.screen}
         stroke={colors.frame}
         strokeWidth="3"
       />

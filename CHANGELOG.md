@@ -7,13 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.7]
 
-## Added
-
-UI tip about drag-and-drop feature
-
 ### Changed
 
 - New series added to the top of watched list - not bottom.
+- Dark themes colors.
 
 ### Removed
 

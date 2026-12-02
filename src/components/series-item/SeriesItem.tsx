@@ -54,16 +54,25 @@ export const SeriesItem: FC<SeriesItemProps> = ({
       className={clsx(
         'group relative flex h-15 w-full overflow-hidden rounded-full',
         'transition-all duration-150 ease-in',
-        'light:bg-white light:shadow-sm light:border light:border-slate-200 bg-gray-900/50',
+        'light:bg-white light:shadow-sm light:border light:border-slate-200',
         'will-change-transform',
         isActive
-          ? 'light:from-blue-200/90 light:via-sky-200/80 light:to-slate-50/70 light:border-sky-200 cursor-default bg-linear-to-r from-purple-900/60 via-violet-800/40 to-blue-900/20'
-          : 'light:hover:bg-slate-300 cursor-pointer hover:bg-gray-900/90',
-        isDragging && 'scale-105 bg-gray-900/90',
+          ? 'light:bg-linear-to-r light:from-blue-200/90 light:via-sky-200/80 light:to-slate-50/70 light:border-sky-200 bg-gold-300/8 cursor-default'
+          : clsx(
+              'light:hover:bg-slate-300 cursor-pointer',
+              isDragging ? 'bg-gray-900/90' : 'bg-gray-900/50 hover:bg-gray-900/90',
+            ),
+        isDragging && 'scale-105',
       )}
       onClick={() => itemClick(id)}
     >
       {isFavorite && <FavoritePattern />}
+      {isActive && (
+        <span
+          data-tag="series-item__active-outline"
+          className="light:hidden ring-gold-300/90 pointer-events-none absolute inset-0 z-20 rounded-full ring-[1.5px] ring-inset"
+        />
+      )}
       <div
         data-tag="series-item__content"
         className={clsx(
@@ -113,7 +122,12 @@ export const SeriesItem: FC<SeriesItemProps> = ({
                   </span>
                 ) : (
                   <>
-                    <span className="font-bold">{`${episodesDisplayData.watched}/${episodesDisplayData.total}`}</span>{' '}
+                    <span
+                      className={clsx(
+                        'font-bold',
+                        isActive && !episodesDisplayData.isCompleted && 'light:text-inherit text-gold-300',
+                      )}
+                    >{`${episodesDisplayData.watched}/${episodesDisplayData.total}`}</span>{' '}
                     episodes watched
                   </>
                 )}

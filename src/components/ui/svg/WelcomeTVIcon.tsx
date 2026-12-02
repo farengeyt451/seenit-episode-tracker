@@ -8,14 +8,12 @@ export const WelcomeTVIcon: FC = () => {
   const colors =
     theme === Theme.Dark
       ? {
-          frame: '#23272f',
           body: '#155dfc',
           screen: '#1e293b',
           play: '#155dfc',
           stand: '#64748b',
         }
       : {
-          frame: '#94a3b8',
           body: '#3b82f6',
           screen: '#94a3b8',
           play: '#2563eb',
@@ -38,7 +36,7 @@ export const WelcomeTVIcon: FC = () => {
         width="90"
         height="60"
         rx="10"
-        fill={colors.frame}
+        fill={colors.screen}
         stroke={colors.body}
         strokeWidth="3"
       />

@@ -38,7 +38,7 @@ const getStatusDotClass = (status: Nullable<SeriesStatus>): string => {
     case status === SeriesStatus.InDevelopment:
       return 'bg-yellow-500 light:bg-yellow-600';
     case status === SeriesStatus.Ended:
-      return 'bg-violet-400 light:bg-violet-600';
+      return 'bg-gold-300 light:bg-violet-600';
     case status === SeriesStatus.ToBeDetermined:
       return 'bg-red-500 light:bg-red-600';
     default:

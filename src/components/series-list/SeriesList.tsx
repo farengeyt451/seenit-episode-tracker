@@ -1,15 +1,15 @@
 import { SeriesItem } from '@/components';
 import { EmptyTVIcon, InfoSearchBlock } from '@/components/ui';
-import { useFilterStore, useSeriesStore, useSettingsStore } from '@/store';
+import { useFilterStore, useSeriesStore } from '@/store';
 import { FavoritesSeries, Series, TrackingSeriesData } from '@/types';
 import { Nullable } from '@/utility-types';
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers';
 import { move } from '@dnd-kit/helpers';
 import { DragDropProvider } from '@dnd-kit/react';
 import { useSortable } from '@dnd-kit/react/sortable';
-import { ArrowsUpDownIcon, Squares2X2Icon } from '@heroicons/react/24/solid';
+import { Squares2X2Icon } from '@heroicons/react/24/solid';
 import { clsx } from 'clsx';
-import { FC, JSX, useEffect, useMemo, useState } from 'react';
+import { FC, JSX, useMemo } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { selectFilteredSeries } from './selectFilteredSeries';
 
@@ -21,7 +21,6 @@ interface SortableProps {
   activeSeriesId: Nullable<number>;
   favoritesSeriesMap: Record<string, FavoritesSeries>;
   isReorderEnabled: boolean;
-  isReorderHinted: boolean;
   handleSeriesClick: (id: number) => void;
 }
 
@@ -33,7 +32,6 @@ const Sortable = ({
   activeSeriesId,
   favoritesSeriesMap,
   isReorderEnabled,
-  isReorderHinted,
   handleSeriesClick,
 }: SortableProps) => {
   const { ref, handleRef, isDragging } = useSortable({
@@ -76,7 +74,6 @@ const Sortable = ({
             'opacity-50 transition-opacity duration-150 ease-out',
             'group-hover:opacity-100 focus-visible:opacity-100',
             isDragging ? 'cursor-grabbing opacity-100' : 'cursor-grab',
-            isReorderHinted && 'light:text-amber-600 text-amber-300 opacity-100',
           )}
         >
           <Squares2X2Icon className="size-3" />
@@ -110,26 +107,6 @@ export const SeriesList: FC<{
   );
 
   const filterQuery = useFilterStore(useShallow(state => state.filterQuery));
-  const { isReorderTipSeen, setReorderTipSeen } = useSettingsStore(
-    useShallow(state => ({
-      isReorderTipSeen: state.isReorderTipSeen,
-      setReorderTipSeen: state.setReorderTipSeen,
-    })),
-  );
-
-  // Settings load asynchronously from chrome storage; until then isReorderTipSeen
-  // is the default `false`, which would flash the tip for users who dismissed it.
-  const [isSettingsHydrated, setIsSettingsHydrated] = useState(() => useSettingsStore.persist.hasHydrated());
-
-  useEffect(() => {
-    if (useSettingsStore.persist.hasHydrated()) {
-      setIsSettingsHydrated(true);
-      return;
-    }
-
-    return useSettingsStore.persist.onFinishHydration(() => setIsSettingsHydrated(true));
-  }, []);
-
   const filteredSeries = useMemo(
     () => selectFilteredSeries(seriesData, filterQuery, showOnlyFavorites, favoritesSeriesMap, seriesOrder),
     [seriesData, filterQuery, showOnlyFavorites, favoritesSeriesMap, seriesOrder],
@@ -138,34 +115,16 @@ export const SeriesList: FC<{
   // Reordering writes a flat order list, so it is only well-defined over the
   // full, unfiltered list. Disable it while a search or favorites filter is on,
   // and when there is nothing to reorder.
-  const isReorderEnabled = !filterQuery?.trim() && !showOnlyFavorites && filteredSeries.length > 1;
-  const showReorderTip = isReorderEnabled && isSettingsHydrated && !isReorderTipSeen;
+  const isFilterActive = Boolean(filterQuery?.trim());
+  const isReorderEnabled = !isFilterActive && !showOnlyFavorites && filteredSeries.length > 1;
 
   const handleSeriesClick = (id: number) => {
     setActiveSeriesId(id);
   };
 
-  // The tip collapses before it is marked as seen. It must never change the
-  // layout mid-drag (the list would jump under the cursor), so a drag only
-  // dismisses it after the drop animation has settled.
-  const [tipExit, setTipExit] = useState<Nullable<'now' | 'afterDrop'>>(null);
-
-  const dismissReorderTip = (exit: 'now' | 'afterDrop') => {
-    if (!showReorderTip || tipExit) return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setReorderTipSeen(true);
-      return;
-    }
-
-    setTipExit(exit);
-  };
-
   return (
     <DragDropProvider
       onDragEnd={event => {
-        dismissReorderTip('afterDrop');
-
         if (!isReorderEnabled || event.canceled) return;
 
         const currentIds = filteredSeries.map(series => series.id);
@@ -176,54 +135,6 @@ export const SeriesList: FC<{
         if (orderChanged) reorderSeries(nextIds);
       }}
     >
-      {showReorderTip && (
-        <div
-          data-tag="series-list__reorder-tip-collapse"
-          className={clsx(
-            'grid transition-[grid-template-rows,opacity,margin-top] duration-200 ease-out',
-            tipExit ? 'mt-0 grid-rows-[0fr] opacity-0' : 'mt-4 grid-rows-[1fr] opacity-220',
-            tipExit === 'afterDrop' && 'delay-220',
-          )}
-          onTransitionEnd={event => {
-            if (event.target === event.currentTarget && event.propertyName === 'grid-template-rows') {
-              setReorderTipSeen(true);
-              setTipExit(null);
-            }
-          }}
-        >
-          <div className={clsx('min-h-0', tipExit && 'overflow-hidden')}>
-            <div
-              data-tag="series-list__reorder-tip"
-              role="status"
-              className={clsx(
-                'motion-safe:animate-tip-appear flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-xs',
-                'border-amber-400/25 bg-amber-950/30 text-gray-300',
-                'light:border-amber-200 light:bg-amber-50 light:text-slate-700',
-              )}
-            >
-              <ArrowsUpDownIcon className="light:text-amber-600 motion-safe:animate-tip-arrows size-5 shrink-0 text-amber-300" />
-              <p className="grow cursor-default leading-snug">
-                <span className="light:text-slate-900 block font-semibold text-gray-100">Make the list yours</span>
-                Drag a series by{' '}
-                <Squares2X2Icon className="light:text-amber-600 inline-block size-3 -translate-y-px align-middle text-amber-300" />{' '}
-                to reorder it
-              </p>
-              <button
-                type="button"
-                data-tag="series-list__reorder-tip-dismiss"
-                onClick={() => dismissReorderTip('now')}
-                className={clsx(
-                  'shrink-0 cursor-pointer rounded-full px-2.5 py-1 font-semibold transition-colors',
-                  'bg-amber-400/15 text-amber-200 hover:bg-amber-400/30',
-                  'light:bg-amber-100 light:text-amber-800 light:hover:bg-amber-200',
-                )}
-              >
-                Got it
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       <ul
         data-tag="series-list"
         className="relative mt-4 flex w-full flex-col gap-4 overflow-hidden"
@@ -236,13 +147,20 @@ export const SeriesList: FC<{
               activeSeriesId={activeSeriesId}
               favoritesSeriesMap={favoritesSeriesMap}
               isReorderEnabled={isReorderEnabled}
-              isReorderHinted={showReorderTip && index === 0}
               handleSeriesClick={handleSeriesClick}
               key={series.id}
               id={series.id}
               index={index}
             />
           ))
+        ) : isFilterActive ? (
+          <InfoSearchBlock>
+            <EmptyTVIcon />
+            <h3 className="light:text-slate-800 mt-2 text-base font-semibold text-gray-300">Nothing found</h3>
+            <p className="light:text-slate-700 mt-2 text-sm text-gray-400">
+              {showOnlyFavorites ? 'No favorites match your filter' : 'No series match your filter'}
+            </p>
+          </InfoSearchBlock>
         ) : (
           <InfoSearchBlock>
             <EmptyTVIcon />

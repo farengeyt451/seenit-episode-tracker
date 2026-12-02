@@ -8,12 +8,10 @@ export const ErrorTVIcon: FC = (): JSX.Element => {
   const colors =
     theme === Theme.Dark
       ? {
-          frame: '#23272f',
           screen: '#1e293b',
           stand: '#64748b',
         }
       : {
-          frame: '#e2e8f0',
           screen: '#e2e8f0',
           stand: '#64748b',
         };
@@ -33,7 +31,7 @@ export const ErrorTVIcon: FC = (): JSX.Element => {
         width="90"
         height="60"
         rx="10"
-        fill={colors.frame}
+        fill={colors.screen}
         stroke="#ef4444"
         strokeWidth="3"
       />

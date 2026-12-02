@@ -8,14 +8,12 @@ export const TypingTVIcon: FC = (): JSX.Element => {
   const colors =
     theme === Theme.Dark
       ? {
-          frame: '#23272f',
           body: '#2b7fff',
           screen: '#1e293b',
           cursor: '#2b7fff',
           stand: '#64748b',
         }
       : {
-          frame: '#64748b',
           body: '#2b7fff',
           screen: '#94a3b8',
           cursor: '#2b7fff',

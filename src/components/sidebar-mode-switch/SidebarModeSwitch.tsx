@@ -25,7 +25,7 @@ export const SidebarModeSwitch: FC<SidebarModeSwitchProps> = ({ isSearchMode, on
           'pointer-events-none': disabled,
           'light:hover:bg-slate-300/70 cursor-pointer hover:bg-gray-700/70': !disabled,
           'focus:ring-sky-500/50': !disabled && isSearchMode,
-          'focus:ring-purple-500/50': !disabled && !isSearchMode,
+          'focus:ring-gold-300/50 light:focus:ring-purple-500/50': !disabled && !isSearchMode,
         },
       )}
     >
@@ -36,8 +36,8 @@ export const SidebarModeSwitch: FC<SidebarModeSwitchProps> = ({ isSearchMode, on
           'transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
           {
             'left-1 bg-gray-400/20': disabled,
-            'light:bg-purple-600 left-8 bg-purple-500/40': !disabled && !isSearchMode,
-            'light:bg-blue-600 left-1 bg-blue-500/40': !disabled && isSearchMode,
+            'light:bg-purple-600 bg-gold-300 left-8': !disabled && !isSearchMode,
+            'light:bg-blue-600 left-1 bg-blue-400': !disabled && isSearchMode,
           },
         )}
       />
@@ -49,7 +49,7 @@ export const SidebarModeSwitch: FC<SidebarModeSwitchProps> = ({ isSearchMode, on
           <MagnifyingGlassIcon
             className={clsx('size-4 transform-gpu transition-all duration-200', {
               'light:text-slate-400 scale-90 text-gray-500': disabled,
-              'light:text-slate-200 scale-100 text-blue-400': !disabled && isSearchMode,
+              'light:text-slate-200 scale-100 text-gray-900': !disabled && isSearchMode,
               'light:text-slate-500 scale-90 text-gray-400': !disabled && !isSearchMode,
             })}
           />
@@ -60,7 +60,7 @@ export const SidebarModeSwitch: FC<SidebarModeSwitchProps> = ({ isSearchMode, on
           <FilterIcon
             className={clsx('transform-gpu transition-all duration-200', {
               'light:text-slate-400 scale-90 text-gray-500': disabled,
-              'light:text-slate-200 scale-100 text-purple-400': !disabled && !isSearchMode,
+              'light:text-slate-200 scale-100 text-gray-900': !disabled && !isSearchMode,
               'light:text-slate-500 scale-90 text-gray-400': !disabled && isSearchMode,
             })}
           />

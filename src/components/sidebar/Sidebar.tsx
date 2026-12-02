@@ -149,9 +149,9 @@ export const Sidebar: FC = (): JSX.Element => {
                     'absolute top-0 left-0',
                     'transform-gpu',
                     'bg-clip-text text-transparent',
-                    'bg-linear-to-r from-purple-400 to-pink-400',
+                    'from-gold-100 to-gold-500 bg-linear-to-r',
                     'ease-[cubic-bezier(0.68,-0.6,0.32,1.6)]',
-                    'light:bg-linear-to-r from-purple-500 to-pink-700',
+                    'light:from-purple-500 light:to-pink-700',
                   )}
                 >
                   &lsaquo;My&rsaquo;
