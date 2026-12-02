@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.7]
 
+### Added
+
+- Scroll shadow animation for main block and sidebar.
+
 ### Changed
 
 - New series added to the top of watched list - not bottom.

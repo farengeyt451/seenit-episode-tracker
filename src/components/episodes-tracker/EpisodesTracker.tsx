@@ -154,12 +154,16 @@ export const EpisodesTracker: FC = (): JSX.Element => {
   return (
     <main
       data-tag="e-tracker"
-      className={clsx('seenit-canvas-glow light:bg-slate-200 relative flex h-full w-full flex-col bg-gray-900')}
+      className={clsx(
+        'seenit-canvas-glow seenit-episodes-timeline-scope light:bg-slate-200 relative flex h-full w-full flex-col bg-gray-900',
+      )}
     >
       {/* Header */}
       <div
         data-tag="e-tracker__header"
-        className={clsx('seenit-header-divider h-height-header relative z-10 flex items-center p-3')}
+        className={clsx(
+          'seenit-header-divider seenit-header-scroll-shadow h-height-header relative z-10 flex items-center p-3',
+        )}
       >
         <Header />
 
@@ -187,7 +191,7 @@ export const EpisodesTracker: FC = (): JSX.Element => {
         {/* Main Content */}
         <div
           data-tag="e-tracker__content"
-          className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-5 py-6"
+          className="seenit-episodes-scroller flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-5 py-6"
         >
           {activeSeriesId && activeTrackingSeries ? (
             <>

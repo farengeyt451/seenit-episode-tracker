@@ -173,9 +173,9 @@ export const Sidebar: FC = (): JSX.Element => {
                     'absolute top-0 left-0',
                     'transform-gpu',
                     'bg-clip-text text-transparent',
-                    'bg-linear-to-r from-blue-400 to-blue-500',
+                    'bg-linear-to-r from-blue-300 to-blue-400',
                     'ease-[cubic-bezier(0.34,1.56,0.64,1)]',
-                    'light:bg-linear-to-r from-blue-500 to-blue-700',
+                    'light:from-blue-600 light:to-blue-800',
                   )}
                 >
                   Find
@@ -234,12 +234,11 @@ export const Sidebar: FC = (): JSX.Element => {
         <div
           data-tag="sidebar__actions"
           className={clsx(
-            'top-height-header sticky',
+            'top-height-header seenit-scroll-shadow sticky',
             'z-30',
             'h-16 w-full',
             'bg-gray-800 px-2 pt-6',
-            'shadow-xl shadow-gray-800',
-            'light:bg-slate-200 light:shadow-slate-200',
+            'light:bg-slate-200',
           )}
         >
           {/* Search/Filter */}
