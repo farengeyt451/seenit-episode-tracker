@@ -6,6 +6,8 @@ import { SparklesIcon } from '@heroicons/react/20/solid';
 import { clsx } from 'clsx';
 import { FC, JSX, useMemo } from 'react';
 
+const STAT_ACCENT_CLASS = 'light:text-amber-700 text-gold-300';
+
 interface SeriesItemProps {
   series: Series;
   trackingData: TrackingSeries | undefined;
@@ -111,14 +113,12 @@ export const SeriesItem: FC<SeriesItemProps> = ({
                 data-tag="series-item__stat"
                 className={clsx(
                   'text-sm',
-                  episodesDisplayData.isCompleted
-                    ? 'light:text-amber-700 text-amber-400'
-                    : 'light:text-slate-600 text-gray-400',
+                  episodesDisplayData.isCompleted ? STAT_ACCENT_CLASS : 'light:text-slate-600 text-gray-400',
                 )}
               >
                 {episodesDisplayData.isCompleted && isEnded ? (
                   <span className="inline-flex items-center gap-1">
-                    You've seen it all <SparklesIcon className="light:text-amber-700 size-4 text-amber-400" />
+                    You've seen it all <SparklesIcon className="size-4" />
                   </span>
                 ) : (
                   <>
