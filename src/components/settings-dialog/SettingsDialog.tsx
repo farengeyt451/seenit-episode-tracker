@@ -1,18 +1,20 @@
-import { LockWrapper, SeenItButton, SeenitInput } from '@/components/ui';
+import { GitHubIcon, LinkedInIcon, LockWrapper, SeenItButton, SeenitInput } from '@/components/ui';
 import { SyncStatus } from '@/enums';
 import { useBackup } from '@/hooks';
-import { useLicenseStore, useSeriesStore, useSyncStore } from '@/store';
+import { useLicenseStore, useSeriesStore, useSettingsStore, useSyncStore } from '@/store';
 import { Nullable } from '@/utility-types';
-import { Button, Dialog, DialogPanel, DialogTitle, Field } from '@headlessui/react';
+import { Button, Dialog, DialogPanel, DialogTitle, Field, Switch } from '@headlessui/react';
 import { BackspaceIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import {
   ArrowDownTrayIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  ArrowTopRightOnSquareIcon,
   ArrowUpTrayIcon,
   CheckCircleIcon,
   CloudArrowUpIcon,
   Cog6ToothIcon,
+  SparklesIcon,
   XMarkIcon,
 } from '@heroicons/react/24/solid';
 import { clsx } from 'clsx';
@@ -21,6 +23,14 @@ import { ChangeEvent, FC, JSX, ReactNode, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 type SettingRowStatus = 'default' | 'loading' | 'success' | 'error';
+
+const EXTENSION_VERSION = chrome.runtime.getManifest().version;
+const GITHUB_PROFILE_URL = 'https://github.com/farengeyt451';
+const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/alexander-kislov';
+
+const SECTION_TITLE_CLASS = 'light:text-slate-600 mt-2 text-sm font-medium text-gray-400';
+
+const ROW_LINK_ACTION_CLASS = 'light:text-blue-600 flex items-center gap-1 text-sm font-semibold text-blue-400';
 
 const ROW_CONTAINER_CLASS = 'light:bg-slate-100 flex w-full items-center justify-between rounded-lg bg-gray-700/50 p-3';
 
@@ -92,6 +102,12 @@ export const SettingsDialog: FC = (): JSX.Element => {
   } = useBackup();
 
   const activeSeriesId = useSeriesStore(state => state.activeSeriesId);
+  const { isWinterDecorEnabled, setWinterDecorEnabled } = useSettingsStore(
+    useShallow(state => ({
+      isWinterDecorEnabled: state.isWinterDecorEnabled,
+      setWinterDecorEnabled: state.setWinterDecorEnabled,
+    })),
+  );
 
   const { syncStatus, isConnected, lastSyncedAt, syncError, connect, disconnect, syncNow, clearSyncError } =
     useSyncStore(
@@ -244,26 +260,28 @@ export const SettingsDialog: FC = (): JSX.Element => {
               'light:bg-gray-300 relative w-full rounded-xl bg-gray-800 p-6 shadow-xl',
               'min-h-105',
               'duration-300 ease-out data-closed:transform-[scale(95%)] data-closed:opacity-0',
-              'overflow-hidden',
+              'max-h-[calc(var(--spacing-extension-height)-2rem)] scrollbar-thin overflow-x-hidden overflow-y-auto',
             )}
           >
             {/* Decorative Background Gradient */}
-            <div
-              className={clsx(
-                'pointer-events-none absolute -top-20 -right-20 size-64 rounded-full opacity-5',
-                'bg-linear-to-br from-blue-500 to-purple-600',
-                'light:from-blue-400 light:to-indigo-500',
-                'blur-3xl',
-              )}
-            />
-            <div
-              className={clsx(
-                'pointer-events-none absolute -bottom-16 -left-16 size-56 rounded-full opacity-5',
-                'bg-linear-to-tr from-green-500 to-blue-500',
-                'light:from-green-400 light:to-blue-400',
-                'blur-3xl',
-              )}
-            />
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+              <div
+                className={clsx(
+                  'absolute -top-20 -right-20 size-64 rounded-full opacity-5',
+                  'bg-linear-to-br from-blue-500 to-purple-600',
+                  'light:from-blue-400 light:to-indigo-500',
+                  'blur-3xl',
+                )}
+              />
+              <div
+                className={clsx(
+                  'absolute -bottom-16 -left-16 size-56 rounded-full opacity-5',
+                  'bg-linear-to-tr from-green-500 to-blue-500',
+                  'light:from-green-400 light:to-blue-400',
+                  'blur-3xl',
+                )}
+              />
+            </div>
 
             {/* Content */}
             <div className="relative z-10">
@@ -439,7 +457,7 @@ export const SettingsDialog: FC = (): JSX.Element => {
 
                 {/* Data Management Section */}
                 <section data-tag="settings__data-management">
-                  <h3 className="light:text-slate-600 mt-2 text-sm font-medium text-gray-400">Data Management</h3>
+                  <h3 className={SECTION_TITLE_CLASS}>Data Management</h3>
                   <div className="mt-4 flex flex-col gap-3">
                     <LockWrapper>
                       <Button
@@ -454,7 +472,7 @@ export const SettingsDialog: FC = (): JSX.Element => {
                           title="Export Backup"
                           description="Save your series tracking data"
                         />
-                        <span className="light:text-blue-600 flex items-center gap-1 text-sm font-semibold text-blue-400">
+                        <span className={ROW_LINK_ACTION_CLASS}>
                           Export <ArrowRightIcon className="size-3" />
                         </span>
                       </Button>
@@ -478,7 +496,7 @@ export const SettingsDialog: FC = (): JSX.Element => {
                           status={importRowStatus}
                         />
                         {!isImporting && !isImportSuccess && (
-                          <span className="light:text-blue-600 flex items-center gap-1 text-sm font-semibold text-blue-400">
+                          <span className={ROW_LINK_ACTION_CLASS}>
                             <ArrowLeftIcon className="size-3" /> {importErrorMessage ? 'Retry' : 'Import'}
                           </span>
                         )}
@@ -486,6 +504,110 @@ export const SettingsDialog: FC = (): JSX.Element => {
                     </LockWrapper>
                   </div>
                 </section>
+
+                {/* Appearance Section */}
+                <section data-tag="settings__appearance">
+                  <h3 className={SECTION_TITLE_CLASS}>Appearance</h3>
+                  <div className="mt-3">
+                    <Field
+                      data-tag="settings__winter-decor"
+                      className={ROW_CONTAINER_CLASS}
+                    >
+                      <SettingRowContent
+                        dataTag="settings__winter-decor-info"
+                        icon={<SparklesIcon className="light:text-amber-600 size-5 shrink-0 text-amber-300" />}
+                        title="Winter Decorations"
+                        description="Snowfall and fairy lights in the header"
+                      />
+                      <Switch
+                        data-tag="settings__winter-decor-switch"
+                        checked={isWinterDecorEnabled}
+                        onChange={setWinterDecorEnabled}
+                        aria-label="Winter decorations"
+                        className={clsx(
+                          'group relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full',
+                          'light:bg-slate-400 bg-gray-600 transition-colors duration-200 ease-out',
+                          'light:data-checked:bg-blue-600 data-checked:bg-blue-700',
+                          'focus:outline-none data-focus:ring-2 data-focus:ring-blue-400/60',
+                        )}
+                      >
+                        <span
+                          className={clsx(
+                            'size-5 translate-x-0.5 rounded-full bg-white shadow-sm',
+                            'transition-transform duration-200 ease-out group-data-checked:translate-x-5.5',
+                          )}
+                        />
+                      </Switch>
+                    </Field>
+                  </div>
+                </section>
+
+                {/* Connect Section */}
+                <section data-tag="settings__connect">
+                  <h3 className={SECTION_TITLE_CLASS}>Connect</h3>
+                  <div className="mt-3 flex flex-col gap-3">
+                    <a
+                      data-tag="settings__link-github"
+                      href={GITHUB_PROFILE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={ROW_BUTTON_CLASS}
+                    >
+                      <SettingRowContent
+                        dataTag="settings__link-github-info"
+                        icon={<GitHubIcon className="light:text-slate-800 size-5 shrink-0 text-gray-100" />}
+                        title="GitHub"
+                        description="farengeyt451"
+                      />
+                      <span className={ROW_LINK_ACTION_CLASS}>
+                        Open <ArrowTopRightOnSquareIcon className="size-3" />
+                      </span>
+                    </a>
+
+                    <a
+                      data-tag="settings__link-linkedin"
+                      href={LINKEDIN_PROFILE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={ROW_BUTTON_CLASS}
+                    >
+                      <SettingRowContent
+                        dataTag="settings__link-linkedin-info"
+                        icon={<LinkedInIcon className="size-5 shrink-0 text-sky-500" />}
+                        title="LinkedIn"
+                        description="Alexander Kislov"
+                      />
+                      <span className={ROW_LINK_ACTION_CLASS}>
+                        Open <ArrowTopRightOnSquareIcon className="size-3" />
+                      </span>
+                    </a>
+                  </div>
+                </section>
+
+                {/* Version */}
+                <div
+                  data-tag="settings__version"
+                  className="mt-6 flex cursor-default items-center justify-center gap-2"
+                >
+                  <span
+                    className={clsx(
+                      'font-logo text-base font-bold',
+                      'from-gold-100 to-gold-500 bg-linear-to-r bg-clip-text text-transparent',
+                      'light:from-amber-600 light:to-amber-800',
+                    )}
+                  >
+                    Seenit!
+                  </span>
+                  <span
+                    className={clsx(
+                      'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                      'border-gold-300/30 bg-gold-300/10 text-gold-300 border',
+                      'light:border-amber-700/30 light:bg-amber-600/10 light:text-amber-800',
+                    )}
+                  >
+                    v{EXTENSION_VERSION}
+                  </span>
+                </div>
               </div>
             </div>
           </DialogPanel>

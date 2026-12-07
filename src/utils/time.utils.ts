@@ -19,10 +19,3 @@ export const getISODateNow = (): string => {
 export const getBackupTime = (): string => {
   return DateTime.now().toFormat('yyyy-MM-dd_HH-mm-ss');
 };
-
-/**
- * Winter holiday decorations are shown from December 1 to January 14
- */
-export const isWinterHolidaySeason = (date: DateTime = DateTime.now()): boolean => {
-  return date.month === 12 || (date.month === 1 && date.day <= 14);
-};

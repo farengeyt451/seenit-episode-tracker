@@ -1,13 +1,13 @@
 import { SettingsDialog, WinterSnowCap } from '@/components';
 import { LockWrapper, SupportLink } from '@/components/ui';
 import { SyncPhase, SyncStatus, Theme } from '@/enums';
+import { useWinterDecorVisible } from '@/hooks';
 import { useLicenseStore, useSidebarStore, useSyncStore, useThemeStore } from '@/store';
-import { isWinterHolidaySeason } from '@/utils';
 import { Button } from '@headlessui/react';
 import { ArrowLongRightIcon } from '@heroicons/react/20/solid';
 import { CloudArrowDownIcon, CloudArrowUpIcon, CloudIcon, MoonIcon, SunIcon } from '@heroicons/react/24/solid';
 import { clsx } from 'clsx';
-import { JSX, memo, useEffect, useMemo } from 'react';
+import { JSX, memo, useEffect } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 export const Header = memo((): JSX.Element => {
@@ -32,7 +32,7 @@ export const Header = memo((): JSX.Element => {
   );
 
   const isDarkTheme = theme === Theme.Dark;
-  const isWinterSeason = useMemo(() => isWinterHolidaySeason(), []);
+  const isWinterDecorVisible = useWinterDecorVisible();
   const isPulling = syncPhase === SyncPhase.Pulling;
   const isPushing = syncPhase === SyncPhase.Pushing;
   const isCloudIdle = syncPhase === SyncPhase.Idle;
@@ -91,7 +91,7 @@ export const Header = memo((): JSX.Element => {
           )}
           onClick={handleButtonMenuClick}
         >
-          {isWinterSeason && <WinterSnowCap />}
+          {isWinterDecorVisible && <WinterSnowCap />}
           <ArrowLongRightIcon
             data-tag="header__icon-open"
             aria-hidden="true"
