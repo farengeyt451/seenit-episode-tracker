@@ -34,7 +34,7 @@ const Sortable = ({
   isReorderEnabled,
   handleSeriesClick,
 }: SortableProps) => {
-  const { ref, handleRef, isDragging } = useSortable({
+  const { ref, handleRef, isDragging, isDragSource, isDropping } = useSortable({
     id,
     index,
     disabled: !isReorderEnabled,
@@ -48,7 +48,7 @@ const Sortable = ({
   return (
     <li
       ref={ref}
-      className={clsx('group relative block')}
+      className={clsx('group relative block', (isDragSource || isDropping) && 'z-20')}
     >
       <SeriesItem
         key={id}
@@ -137,7 +137,7 @@ export const SeriesList: FC<{
     >
       <ul
         data-tag="series-list"
-        className="relative mt-4 flex w-full flex-col gap-4 overflow-hidden"
+        className="relative mt-4 flex w-full flex-col gap-4"
       >
         {filteredSeries?.length ? (
           filteredSeries.map((series, index) => (
