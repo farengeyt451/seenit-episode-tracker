@@ -118,6 +118,42 @@ body {
     }
   }
 
+  @keyframes snow-fall {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(var(--snow-tile-height));
+    }
+  }
+
+  @keyframes snow-sway {
+    from {
+      transform: translateX(-4px);
+    }
+    to {
+      transform: translateX(4px);
+    }
+  }
+
+  @keyframes garland-sweep {
+    from {
+      transform: translateX(calc(var(--garland-sweep-width) * -1));
+    }
+    to {
+      transform: translateX(var(--spacing-extension-width));
+    }
+  }
+
+  @keyframes garland-sweep-counter {
+    from {
+      transform: translateX(var(--garland-sweep-width));
+    }
+    to {
+      transform: translateX(calc(var(--spacing-extension-width) * -1));
+    }
+  }
+
   @keyframes cloud-check-pop {
     0% {
       transform: scale(0.4);
@@ -202,6 +238,7 @@ body {
     height: 16px;
     pointer-events: none;
     background: linear-gradient(to bottom, var(--color-gray-800), transparent);
+    opacity: 0;
     animation: scroll-shadow-reveal linear both;
     animation-timeline: scroll();
     animation-range: 0 24px;
@@ -227,6 +264,7 @@ body {
     height: 16px;
     pointer-events: none;
     background: linear-gradient(to bottom, var(--color-gray-900), transparent);
+    opacity: 0;
     animation: scroll-shadow-reveal linear both;
     animation-timeline: --episodes-scroll;
     animation-range: 0 24px;
@@ -263,6 +301,84 @@ body {
 
   .animate-cloud-check {
     animation: cloud-check-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .seenit-winter-glow {
+    background-image: radial-gradient(closest-side, rgba(255, 181, 71, 0.16), transparent);
+  }
+
+  [data-theme='light'] .seenit-winter-glow {
+    background-image: radial-gradient(closest-side, rgba(255, 181, 71, 0.1), transparent);
+  }
+
+  /* Zone heights must match SNOW_ZONE_HEIGHT_PX in WinterDecor.tsx */
+  .seenit-snow-zone-back {
+    height: 150px;
+    mask-image: linear-gradient(to bottom, #000 68px, transparent 150px);
+  }
+
+  .seenit-snow-zone-front {
+    height: 125px;
+    mask-image: linear-gradient(to bottom, #000 60px, transparent 125px);
+  }
+
+  .seenit-snow-zone-side {
+    height: 130px;
+    mask-image: linear-gradient(to bottom, transparent 50px, #000 62px, #000 78px, transparent 130px);
+  }
+
+  .seenit-snow-sway {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+    animation: snow-sway var(--snow-sway-duration) ease-in-out infinite alternate;
+  }
+
+  /* Two stacked tiles shifted down by one tile height loop seamlessly */
+  .seenit-snow-fall {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--snow-tile-height) * -1);
+    height: calc(var(--snow-tile-height) * 2);
+    background-image: var(--snow-tile);
+    background-repeat: repeat-y;
+    background-size: 100% var(--snow-tile-height);
+    will-change: transform;
+    animation: snow-fall var(--snow-fall-duration) linear infinite;
+  }
+
+  [data-theme='light'] .seenit-snow-fall {
+    background-image: var(--snow-tile-light);
+  }
+
+  .seenit-garland-sweep {
+    --garland-sweep-width: 160px;
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: var(--garland-sweep-width);
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 40%, #000 60%, transparent);
+    will-change: transform;
+    animation: garland-sweep 4.5s linear infinite;
+  }
+
+  .seenit-garland-sweep-inner {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+    animation: garland-sweep-counter 4.5s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seenit-snow-sway,
+    .seenit-snow-fall {
+      animation: none;
+    }
+
+    .seenit-garland-sweep {
+      display: none;
+    }
   }
 }
 

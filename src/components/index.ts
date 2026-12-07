@@ -18,3 +18,4 @@ export { SettingsDialog } from './settings-dialog';
 export { Sidebar } from './sidebar';
 export { SidebarModeSwitch } from './sidebar-mode-switch';
 export { SupportBlock } from './support-block';
+export { WinterDecor, WinterSnowCap } from './winter-decor';

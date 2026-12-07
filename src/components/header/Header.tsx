@@ -1,12 +1,13 @@
-import { SettingsDialog } from '@/components';
+import { SettingsDialog, WinterSnowCap } from '@/components';
 import { LockWrapper, SupportLink } from '@/components/ui';
 import { SyncPhase, SyncStatus, Theme } from '@/enums';
 import { useLicenseStore, useSidebarStore, useSyncStore, useThemeStore } from '@/store';
+import { isWinterHolidaySeason } from '@/utils';
 import { Button } from '@headlessui/react';
 import { ArrowLongRightIcon } from '@heroicons/react/20/solid';
 import { CloudArrowDownIcon, CloudArrowUpIcon, CloudIcon, MoonIcon, SunIcon } from '@heroicons/react/24/solid';
 import { clsx } from 'clsx';
-import { JSX, memo, useEffect } from 'react';
+import { JSX, memo, useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 export const Header = memo((): JSX.Element => {
@@ -31,6 +32,7 @@ export const Header = memo((): JSX.Element => {
   );
 
   const isDarkTheme = theme === Theme.Dark;
+  const isWinterSeason = useMemo(() => isWinterHolidaySeason(), []);
   const isPulling = syncPhase === SyncPhase.Pulling;
   const isPushing = syncPhase === SyncPhase.Pushing;
   const isCloudIdle = syncPhase === SyncPhase.Idle;
@@ -71,7 +73,7 @@ export const Header = memo((): JSX.Element => {
   return (
     <header
       data-tag="header"
-      className="flex grow items-center justify-between"
+      className="relative z-10 flex grow items-center justify-between"
     >
       <div
         data-tag="header__left-group"
@@ -83,12 +85,13 @@ export const Header = memo((): JSX.Element => {
           data-drawer-show="drawer-navigation"
           aria-controls="drawer-navigation"
           className={clsx(
-            'group inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg',
+            'group relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg',
             'bg-gray-700 transition-colors duration-150 ease-out data-hover:bg-gray-600',
             'light:bg-blue-600 light:border light:border-slate-200 light:data-hover:bg-blue-700',
           )}
           onClick={handleButtonMenuClick}
         >
+          {isWinterSeason && <WinterSnowCap />}
           <ArrowLongRightIcon
             data-tag="header__icon-open"
             aria-hidden="true"

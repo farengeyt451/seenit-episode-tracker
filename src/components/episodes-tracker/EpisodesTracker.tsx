@@ -1,9 +1,10 @@
-import { EmptySeriesState, EpisodesGrid, Header, SeasonHeader, SeriesHeader, Sidebar } from '@/components';
+import { EmptySeriesState, EpisodesGrid, Header, SeasonHeader, SeriesHeader, Sidebar, WinterDecor } from '@/components';
 import { LinearProgress, SeenitDialog, SeenitDialogHandle, WelcomeTVIcon } from '@/components/ui';
 import { SeriesStatus } from '@/enums';
 import { useGoogleSync, useSeriesCompletionReward } from '@/hooks';
 import { useFilterStore, useSearchStore, useSeriesStore } from '@/store';
 import { TrackingSeason, TrackingSeries } from '@/types';
+import { isWinterHolidaySeason } from '@/utils';
 import { Nullable } from '@/utility-types';
 import { Transition } from '@headlessui/react';
 import clsx from 'clsx';
@@ -109,6 +110,7 @@ export const EpisodesTracker: FC = (): JSX.Element => {
 
   const isCompleted = seriesCompletion.isCompleted;
   const isEnded = activeTrackingSeries?.status === SeriesStatus.Ended;
+  const isWinterSeason = useMemo(() => isWinterHolidaySeason(), []);
 
   useGoogleSync();
 
@@ -165,6 +167,8 @@ export const EpisodesTracker: FC = (): JSX.Element => {
           'seenit-header-divider seenit-header-scroll-shadow h-height-header relative z-10 flex items-center p-3',
         )}
       >
+        {isWinterSeason && <WinterDecor />}
+
         <Header />
 
         {/* Horizontal Loading Bar */}
