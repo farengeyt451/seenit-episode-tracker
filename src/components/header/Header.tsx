@@ -83,8 +83,8 @@ export const Header = memo((): JSX.Element => {
           data-drawer-show="drawer-navigation"
           aria-controls="drawer-navigation"
           className={clsx(
-            'group inline-flex cursor-pointer items-center rounded-lg',
-            'bg-gray-700 p-1.5 transition-colors duration-150 ease-out data-hover:bg-gray-600',
+            'group inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg',
+            'bg-gray-700 transition-colors duration-150 ease-out data-hover:bg-gray-600',
             'light:bg-blue-600 light:border light:border-slate-200 light:data-hover:bg-blue-700',
           )}
           onClick={handleButtonMenuClick}
@@ -100,7 +100,7 @@ export const Header = memo((): JSX.Element => {
         <h1
           data-tag="header__caption"
           className={clsx(
-            'seenit-animated-title light:text-slate-900 cursor-default text-[1.375rem] font-bold text-gray-200',
+            'seenit-animated-title light:text-slate-900 font-logo cursor-default text-[1.6rem] font-bold text-gray-200',
           )}
         >
           Seenit!

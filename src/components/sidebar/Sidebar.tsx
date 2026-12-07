@@ -210,6 +210,7 @@ export const Sidebar: FC = (): JSX.Element => {
             data-tag="sidebar__button-close"
             aria-controls="drawer-navigation"
             className={clsx(
+              'size-8 shrink-0',
               'inline-flex items-center',
               'rounded-lg p-1.5',
               'text-sm text-gray-400',

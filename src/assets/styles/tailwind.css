@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/source-sans-3';
 
 @custom-variant light (&:where([data-theme=light], [data-theme=light] *));
 
@@ -10,6 +11,7 @@
   --spacing-height-header: --spacing(18);
 
   --font-sans: 'Inter Variable', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --font-logo: 'Source Sans 3 Variable', var(--font-sans);
 
   --color-gold-100: #fff1c9;
   --color-gold-300: #e8c77a;
