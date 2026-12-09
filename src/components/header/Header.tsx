@@ -102,11 +102,9 @@ export const Header = memo((): JSX.Element => {
 
         <h1
           data-tag="header__caption"
-          className={clsx(
-            'seenit-animated-title light:text-slate-900 font-logo cursor-default text-[1.6rem] font-bold text-gray-200',
-          )}
+          className="seenit-wordmark seenit-animated-title cursor-default text-[1.6rem]"
         >
-          Seenit!
+          <span className="sr-only">Seenit!</span>
         </h1>
       </div>
 

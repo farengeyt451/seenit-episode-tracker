@@ -2,7 +2,7 @@ import { TOMBSTONE_TTL_MS } from '@/constants';
 import { FavoritesSeries } from '@/types';
 import { Nullable } from '@/utility-types';
 import { PersistedSeriesStore, SeriesTombstones } from '@/zod-schemas';
-import { DateTime } from 'luxon';
+import { isISODateAfter } from './time.utils';
 
 // Union rule: for any key present in either map, true wins over false / absent.
 // Used for trackingSeriesMap, favoritesSeriesMap, and isRewardShownMap
@@ -30,7 +30,7 @@ const mergeFavoritesSeriesMap = (
     }
 
     if (cloudFavorite.timestamp && localFavorite.timestamp) {
-      if (DateTime.fromISO(cloudFavorite.timestamp) > DateTime.fromISO(localFavorite.timestamp)) {
+      if (isISODateAfter(cloudFavorite.timestamp, localFavorite.timestamp)) {
         result[seriesId] = cloudFavorite;
       }
       continue;
@@ -276,7 +276,7 @@ const pickNewerOrder = (
   if (cloud.ids.length === 0 && local.ids.length > 0) return local;
 
   if (local.updatedAt && cloud.updatedAt) {
-    return DateTime.fromISO(cloud.updatedAt) > DateTime.fromISO(local.updatedAt) ? cloud : local;
+    return isISODateAfter(cloud.updatedAt, local.updatedAt) ? cloud : local;
   }
 
   if (cloud.updatedAt && !local.updatedAt) return cloud;

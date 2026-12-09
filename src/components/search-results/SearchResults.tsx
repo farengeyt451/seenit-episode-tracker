@@ -1,4 +1,4 @@
-import { SearchList } from '@/components';
+import { SearchList } from '@/components/search-list';
 import { EmptyTVIcon, ErrorTVIcon, InfoSearchBlock, TypingTVIcon } from '@/components/ui';
 import { DEFAULT_SEARCH_THROTTLE } from '@/constants';
 import { useSearchStore } from '@/store';

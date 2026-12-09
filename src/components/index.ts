@@ -1,21 +1,12 @@
+// Sidebar and its subtree (series list, search, filter) are loaded lazily by EpisodesTracker;
+// re-exporting them here would pull them back into the startup bundle
 export { EmptySeriesState } from './empty-series-state';
 export { EpisodesGrid } from './episodes-grid';
 export { EpisodesTracker } from './episodes-tracker';
-export { Filter } from './filter';
 export { Footer } from './footer';
 export { Header } from './header';
-export { Search } from './search';
-export { SearchInput } from './search-input';
-export type { SearchInputHandle } from './search-input';
-export { SearchItem } from './search-item';
-export { SearchList } from './search-list';
-export { SearchResults } from './search-results';
 export { SeasonHeader } from './season-header';
 export { SeriesHeader } from './series-header';
-export { SeriesItem } from './series-item';
-export { SeriesList } from './series-list';
 export { SettingsDialog } from './settings-dialog';
-export { Sidebar } from './sidebar';
-export { SidebarModeSwitch } from './sidebar-mode-switch';
 export { SupportBlock } from './support-block';
 export { WinterDecor, WinterSnowCap } from './winter-decor';

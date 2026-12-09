@@ -1,4 +1,4 @@
-import { EmptySeriesState, EpisodesGrid, Header, SeasonHeader, SeriesHeader, Sidebar, WinterDecor } from '@/components';
+import { EmptySeriesState, EpisodesGrid, Header, SeasonHeader, SeriesHeader, WinterDecor } from '@/components';
 import { LinearProgress, SeenitDialog, SeenitDialogHandle, WelcomeTVIcon } from '@/components/ui';
 import { SeriesStatus } from '@/enums';
 import { useGoogleSync, useSeriesCompletionReward, useWinterDecorVisible } from '@/hooks';
@@ -7,8 +7,11 @@ import { TrackingSeason, TrackingSeries } from '@/types';
 import { Nullable } from '@/utility-types';
 import { Transition } from '@headlessui/react';
 import clsx from 'clsx';
-import { FC, JSX, useEffect, useMemo, useRef } from 'react';
+import { FC, JSX, lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
+
+// Starts off-screen, so it can load after the first paint; keeps drag-and-drop and search out of the startup bundle
+const Sidebar = lazy(() => import('@/components/sidebar').then(module => ({ default: module.Sidebar })));
 
 interface SeasonDisplayData {
   seriesId: Nullable<number>;
@@ -188,7 +191,9 @@ export const EpisodesTracker: FC = (): JSX.Element => {
       >
         {/* Sidebar */}
         <div data-tag="e-tracker__sidebar">
-          <Sidebar />
+          <Suspense fallback={null}>
+            <Sidebar />
+          </Suspense>
         </div>
 
         {/* Main Content */}

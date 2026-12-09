@@ -1,4 +1,8 @@
-import { Filter, Search, SearchResults, SeriesList, SidebarModeSwitch } from '@/components';
+import { Filter } from '@/components/filter';
+import { Search } from '@/components/search';
+import { SearchResults } from '@/components/search-results';
+import { SeriesList } from '@/components/series-list';
+import { SidebarModeSwitch } from '@/components/sidebar-mode-switch';
 import { ErrorTVIcon, InfoSearchBlock, LockWrapper, SeenItButton } from '@/components/ui';
 import { KeyboardKey } from '@/enums';
 import { useKeyDown } from '@/hooks';

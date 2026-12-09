@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/source-sans-3';
 
 @custom-variant light (&:where([data-theme=light], [data-theme=light] *));
 
@@ -11,8 +10,6 @@
   --spacing-height-header: --spacing(18);
 
   --font-sans: 'Inter Variable', system-ui, Avenir, Helvetica, Arial, sans-serif;
-  --font-logo: 'Source Sans 3 Variable', var(--font-sans);
-
   --color-gold-100: #fff1c9;
   --color-gold-300: #e8c77a;
   --color-gold-500: #c9963f;
@@ -31,6 +28,17 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Paint the app background before React mounts; otherwise Chrome shows its own
+     dark canvas while the popup bundle loads. Keep in sync with EpisodesTracker. */
+  html {
+    background-color: var(--color-gray-900);
+  }
+
+  html[data-theme='light'] {
+    background-color: var(--color-slate-200);
+  }
+
   @keyframes seenit-gradient {
     0%,
     100% {
@@ -171,6 +179,15 @@ body {
 }
 
 @layer components {
+  /* "Seenit!" in Source Sans 3 Bold as outlines; paint it with a background. The box matches
+     the text's 1.5 line-height box, so it lays out like the text it replaces */
+  .seenit-wordmark {
+    display: block;
+    width: 3.163em;
+    height: 1.5em;
+    mask: url('../images/seenit-wordmark.svg') center / 100% 100% no-repeat;
+  }
+
   .seenit-animated-title {
     background: linear-gradient(
       90deg,
@@ -180,18 +197,12 @@ body {
       var(--color-gold-100)
     );
     background-size: 200% 200%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
     animation: seenit-gradient 10s cubic-bezier(0.68, -0.6, 0.32, 1.6) infinite;
   }
 
   [data-theme='light'] .seenit-animated-title {
     background: linear-gradient(90deg, #2b62ff, #846ec6, #c15a8f, #2265cc);
     background-size: 200% 200%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
     animation: seenit-gradient 10s cubic-bezier(0.68, -0.6, 0.32, 1.6) infinite;
   }
 

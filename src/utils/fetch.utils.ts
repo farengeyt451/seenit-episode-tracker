@@ -6,7 +6,7 @@ import {
   isActivateLicenseSuccess,
   Series,
 } from '@/types';
-import axios from 'axios';
+import { httpGet, httpPost, isAbortError, isHttpError } from './http.utils';
 
 /**
  * Fetches series metadata from the server
@@ -20,15 +20,13 @@ export const fetchSeriesMetadata = async ({
   onFinally,
 }: FetchSeriesMetadataOptions): Promise<void> => {
   try {
-    const { data } = await axios.get<Series>(SEASONS_ENDPOINT.replace('{id}', String(id)), {
-      signal,
-    });
+    const data = await httpGet<Series>(SEASONS_ENDPOINT.replace('{id}', String(id)), { signal });
     setTimeout(() => {
       onSuccess(data);
       onFinally?.();
     }, delay ?? 0);
   } catch (err: unknown) {
-    if (axios.isCancel(err)) {
+    if (isAbortError(err)) {
       onFinally?.();
       return;
     }
@@ -48,14 +46,14 @@ const handleLicenseRequest = async (
   { licenseKey, signal, onSuccess, onError, onFinally }: ActivateLicenseKeyRequest,
 ): Promise<void> => {
   try {
-    const { data } = await axios.post<ActivateLicenseResponse>(endpoint, { licenseKey }, { signal });
+    const data = await httpPost<ActivateLicenseResponse>(endpoint, { licenseKey }, { signal });
 
     if (isActivateLicenseSuccess(data)) {
       onSuccess(data);
     }
   } catch (err: unknown) {
-    if (axios.isAxiosError(err)) {
-      const errorData = err.response?.data;
+    if (isHttpError<Partial<{ error: string }>>(err)) {
+      const errorData = err.data;
       const errorMessage = errorData?.error || err.message || 'Failed to process license request';
       onError(errorMessage);
     } else {

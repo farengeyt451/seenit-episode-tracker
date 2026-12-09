@@ -1,4 +1,4 @@
-import { SeriesItem } from '@/components';
+import { SeriesItem } from '@/components/series-item';
 import { EmptyTVIcon, InfoSearchBlock } from '@/components/ui';
 import { useFilterStore, useSeriesStore } from '@/store';
 import { FavoritesSeries, Series, TrackingSeriesData } from '@/types';

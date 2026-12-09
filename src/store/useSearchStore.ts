@@ -1,7 +1,7 @@
 import { SEARCH_ENDPOINT } from '@/constants';
 import { SearchResponse } from '@/types';
 import { Nullable } from '@/utility-types';
-import axios from 'axios';
+import { httpGet, isAbortError } from '@/utils/http.utils';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -47,7 +47,7 @@ export const useSearchStore = create<SearchStore & SearchActions>()(
           );
 
           try {
-            const { data } = await axios.get<SearchResponse[]>(SEARCH_ENDPOINT, {
+            const data = await httpGet<SearchResponse[]>(SEARCH_ENDPOINT, {
               params: { q: query },
               signal,
             });
@@ -62,7 +62,7 @@ export const useSearchStore = create<SearchStore & SearchActions>()(
               SearchActionTypes.Success,
             );
           } catch (err: unknown) {
-            if (axios.isCancel(err)) return;
+            if (isAbortError(err)) return;
 
             const errorMessage = err instanceof Error ? err.message : 'Search failed. Please try again';
 

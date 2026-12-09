@@ -13,3 +13,7 @@ function init() {
 }
 
 init();
+
+if (import.meta.env.DEV) {
+  void import('@/utils/debug.utils');
+}

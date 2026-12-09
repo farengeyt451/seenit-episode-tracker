@@ -1,8 +1,8 @@
 import { DEFAULT_SEARCH_THROTTLE, SEARCH_ENDPOINT } from '@/constants';
 import { SearchResponse } from '@/types';
 import { Nullable } from '@/utility-types';
+import { httpGet, isAbortError } from '@/utils/http.utils';
 import { useThrottle } from '@uidotdev/usehooks';
-import axios from 'axios';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 
 interface SearchState {
@@ -76,13 +76,13 @@ export const useSearchWithQuery = (searchQuery: string) => {
       searchDispatch({ type: SearchActionTypesEnum.SetLoading, payload: true });
 
       try {
-        const { data } = await axios.get<SearchResponse[]>(SEARCH_ENDPOINT, {
+        const data = await httpGet<SearchResponse[]>(SEARCH_ENDPOINT, {
           params: { q: query },
           signal: abortControllerRef.current.signal,
         });
         searchDispatch({ type: SearchActionTypesEnum.SetResponse, payload: data });
       } catch (error) {
-        if (!axios.isCancel(error)) {
+        if (!isAbortError(error)) {
           searchDispatch({
             type: SearchActionTypesEnum.SetError,
             payload: 'Search failed. Please try again',
