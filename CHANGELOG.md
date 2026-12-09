@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0]
+
+### Added
+
+- TVmaze link in the series header, next to the genres.
+- About section in settings with TVmaze data attribution and the CC BY-SA 4.0 license.
+- "No episode info" state when a series has no episodes.
+- Gold glow in the sidebar header corner.
+
+### Changed
+
+- Redesigned settings dialog.
+- Export errors are reported separately from import errors.
+- Smaller startup bundle.
+
+## Fixed
+
+- Background flash on open.
+
 ## [1.1.9]
 
 ### Added
