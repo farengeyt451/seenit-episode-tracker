@@ -1,5 +1,6 @@
 import { EmptySeriesState, EpisodesGrid, Header, SeasonHeader, SeriesHeader, WinterDecor } from '@/components';
 import { LinearProgress, SeenitDialog, SeenitDialogHandle, WelcomeTVIcon } from '@/components/ui';
+import { TVMAZE_SHOW_URL } from '@/constants';
 import { SeriesStatus } from '@/enums';
 import { useGoogleSync, useSeriesCompletionReward, useWinterDecorVisible } from '@/hooks';
 import { useFilterStore, useSearchStore, useSeriesStore } from '@/store';
@@ -213,6 +214,7 @@ export const EpisodesTracker: FC = (): JSX.Element => {
                   image={activeSeries?.image ?? null}
                   rating={activeSeries?.rating?.average ?? null}
                   genres={activeSeries?.genres ?? []}
+                  tvmazeUrl={activeSeries?.url || TVMAZE_SHOW_URL.replace('{id}', String(activeSeriesId))}
                   watched={seriesCompletion.watched}
                   total={seriesCompletion.total}
                   toggleFavorites={handleToggleFavorites}

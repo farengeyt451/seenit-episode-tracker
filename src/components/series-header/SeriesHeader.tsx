@@ -4,6 +4,7 @@ import { useLicenseStore, useSeriesStore } from '@/store';
 import { Image } from '@/types';
 import { Nullable } from '@/utility-types';
 import { Button } from '@headlessui/react';
+import { ArrowUpRightIcon } from '@heroicons/react/16/solid';
 import { ArrowPathIcon, StarIcon, TrashIcon } from '@heroicons/react/24/solid';
 import { clsx } from 'clsx';
 import { FC, JSX } from 'react';
@@ -16,6 +17,7 @@ interface SeriesHeaderProps {
   image: Nullable<Image>;
   rating: Nullable<number>;
   genres: string[];
+  tvmazeUrl: string;
   watched: number;
   total: number;
   remove: () => void;
@@ -81,6 +83,7 @@ export const SeriesHeader: FC<SeriesHeaderProps> = ({
   image,
   rating,
   genres,
+  tvmazeUrl,
   watched,
   total,
   toggleFavorites,
@@ -187,14 +190,36 @@ export const SeriesHeader: FC<SeriesHeaderProps> = ({
               </div>
             )}
 
-            {topGenres ? (
-              <p
-                data-tag="series-header__genres"
-                className="light:text-slate-700 cursor-default truncate text-sm font-medium text-gray-300"
+            <p
+              data-tag="series-header__genres"
+              className="flex min-w-0 cursor-default items-center text-sm font-medium"
+            >
+              {topGenres ? (
+                <>
+                  <span className="light:text-slate-700 truncate text-gray-300">{topGenres}</span>
+                  <span
+                    aria-hidden="true"
+                    className="light:text-slate-500 shrink-0 px-1.5 text-gray-400"
+                  >
+                    ·
+                  </span>
+                </>
+              ) : null}
+              <a
+                data-tag="series-header__tvmaze-link"
+                href={tvmazeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open on TVmaze"
+                className="text-gold-300 light:text-amber-700 inline-flex shrink-0 cursor-pointer items-center gap-0.5 hover:underline"
               >
-                {topGenres}
-              </p>
-            ) : null}
+                TVmaze
+                <ArrowUpRightIcon
+                  aria-hidden="true"
+                  className="size-3.5"
+                />
+              </a>
+            </p>
 
             {total > 0 && (
               <div

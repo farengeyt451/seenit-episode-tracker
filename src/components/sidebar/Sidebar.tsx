@@ -133,6 +133,17 @@ export const Sidebar: FC = (): JSX.Element => {
             'light:after:bg-slate-500/60 after:w-sidebar-width after:absolute after:bottom-0 after:-left-2.5 after:z-30 after:h-0.5 after:bg-gray-700',
           )}
         >
+          {/* Decorative glow */}
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+            <div
+              className={clsx(
+                'absolute -top-16 -right-30 size-45 rounded-full blur-3xl',
+                'from-gold-300/20 to-gold-500/5 bg-linear-to-br',
+                'light:from-amber-400/20 light:to-amber-600/5',
+              )}
+            />
+          </div>
+
           <div
             data-tag="sidebar__add-series"
             className="flex items-center gap-0.5"

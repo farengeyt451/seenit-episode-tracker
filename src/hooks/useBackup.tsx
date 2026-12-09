@@ -8,6 +8,7 @@ interface UseBackupProps {
   importData: () => Promise<void>;
   isImporting: boolean;
   importErrorMessage: Nullable<string>;
+  exportErrorMessage: Nullable<string>;
   isImportSuccess: boolean;
   clearImportErrorMessage: () => void;
   clearImportSuccessMessage: () => void;
@@ -16,10 +17,12 @@ interface UseBackupProps {
 export const useBackup = (): UseBackupProps => {
   const [isImporting, setIsImporting] = useState(false);
   const [importErrorMessage, setImportErrorMessage] = useState<Nullable<string>>(null);
+  const [exportErrorMessage, setExportErrorMessage] = useState<Nullable<string>>(null);
   const [isImportSuccess, setIsImportSuccess] = useState(false);
 
   const clearImportErrorMessage = () => {
     setImportErrorMessage(null);
+    setExportErrorMessage(null);
   };
 
   const clearImportSuccessMessage = () => {
@@ -28,17 +31,19 @@ export const useBackup = (): UseBackupProps => {
 
   const exportData = async () => {
     setImportErrorMessage(null);
+    setExportErrorMessage(null);
 
     try {
       await exportSeriesState();
     } catch (err) {
-      setImportErrorMessage(err instanceof Error ? err.message : 'Export failed');
+      setExportErrorMessage(err instanceof Error ? err.message : 'Export failed');
     }
   };
 
   const importData = async () => {
     setIsImporting(true);
     setImportErrorMessage(null);
+    setExportErrorMessage(null);
     setIsImportSuccess(false);
 
     try {
@@ -61,6 +66,7 @@ export const useBackup = (): UseBackupProps => {
     importData,
     isImporting,
     importErrorMessage,
+    exportErrorMessage,
     isImportSuccess,
     clearImportErrorMessage,
     clearImportSuccessMessage,

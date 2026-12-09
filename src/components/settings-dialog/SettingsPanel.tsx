@@ -1,87 +1,202 @@
-import { GitHubIcon, LinkedInIcon, LockWrapper, SeenItButton, SeenitInput } from '@/components/ui';
+import { GitHubIcon, LinkedInIcon, SeenItButton, SeenitInput } from '@/components/ui';
+import { TVMAZE_URL } from '@/constants';
 import { SyncStatus } from '@/enums';
 import { useBackup } from '@/hooks';
 import { useLicenseStore, useSeriesStore, useSettingsStore, useSyncStore } from '@/store';
 import { Nullable } from '@/utility-types';
 import { formatRelativeTime } from '@/utils/time.utils';
-import { Button, Dialog, DialogPanel, DialogTitle, Field, Switch } from '@headlessui/react';
-import { BackspaceIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { Button, Dialog, DialogPanel, DialogTitle, Field, Label, Switch } from '@headlessui/react';
 import {
   ArrowDownTrayIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowTopRightOnSquareIcon,
+  ArrowPathIcon,
+  ArrowUpRightIcon,
   ArrowUpTrayIcon,
+  BackspaceIcon,
   CheckCircleIcon,
-  CloudArrowUpIcon,
-  SparklesIcon,
+  CheckIcon,
+  ExclamationCircleIcon,
+  InformationCircleIcon,
+  LockClosedIcon,
   XMarkIcon,
-} from '@heroicons/react/24/solid';
+} from '@heroicons/react/16/solid';
 import { clsx } from 'clsx';
 import { ChangeEvent, FC, JSX, ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
-type SettingRowStatus = 'default' | 'loading' | 'success' | 'error';
+type Tone = 'muted' | 'success' | 'error';
+type ActionButtonState = 'default' | 'loading' | 'success' | 'error' | 'locked';
 
 const EXTENSION_VERSION = chrome.runtime.getManifest().version;
 const GITHUB_PROFILE_URL = 'https://github.com/farengeyt451';
 const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/alexander-kislov';
+const CC_BY_SA_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
-const SECTION_TITLE_CLASS = 'light:text-slate-600 mt-2 text-sm font-medium text-gray-400';
+const SECTION_TITLE_CLASS = 'light:text-slate-700 mb-2.5 cursor-default text-sm font-medium text-gray-300';
 
-const ROW_LINK_ACTION_CLASS = 'light:text-blue-600 flex items-center gap-1 text-sm font-semibold text-blue-400';
+const CARD_CLASS = 'light:bg-white light:shadow-sm rounded-xl bg-gray-900/50';
 
-const ROW_CONTAINER_CLASS = 'light:bg-slate-100 flex w-full items-center justify-between rounded-lg bg-gray-700/50 p-3';
+const TONE_TEXT_CLASS: Record<Tone, string> = {
+  muted: 'light:text-slate-600 text-gray-400',
+  success: 'light:text-green-700 text-green-400',
+  error: 'light:text-red-600 text-red-400',
+};
 
-const ROW_BUTTON_CLASS = clsx(
-  ROW_CONTAINER_CLASS,
-  'light:hover:bg-slate-200 cursor-pointer transition-colors hover:bg-gray-700',
-  'disabled:pointer-events-none disabled:opacity-50',
+const ACTION_BUTTON_BASE_CLASS = clsx(
+  'flex h-9 w-full items-center justify-center gap-2 rounded-[0.625rem] border px-3',
+  'text-sm font-medium transition-colors duration-150 ease-out',
+  'focus:outline-none data-focus:ring-2 data-focus:ring-gold-300/60',
 );
 
-const ROW_DESCRIPTION_COLOR: Record<SettingRowStatus, string> = {
-  default: 'text-gray-400',
-  loading: 'text-gray-400',
-  success: 'text-green-400',
-  error: 'text-red-400',
+const ACTION_BUTTON_STATE_CLASS: Record<ActionButtonState, string> = {
+  default: clsx(
+    'cursor-pointer border-transparent bg-gray-700 text-gray-200 hover:bg-gray-600',
+    'light:bg-white light:text-slate-800 light:border-slate-300 light:hover:bg-slate-200',
+  ),
+  loading: clsx(
+    'pointer-events-none border-transparent bg-gray-700/70 text-gray-400',
+    'light:bg-white/70 light:text-slate-500 light:border-slate-300',
+  ),
+  success: clsx(
+    'pointer-events-none border-green-400/35 bg-green-400/12 text-green-400',
+    'light:border-green-600/40 light:bg-green-600/10 light:text-green-700',
+  ),
+  error: clsx(
+    'cursor-pointer border-red-400/35 bg-red-400/10 text-red-300 hover:bg-red-400/20',
+    'light:border-red-600/40 light:bg-red-600/10 light:text-red-700 light:hover:bg-red-600/15',
+  ),
+  locked: clsx(
+    'pointer-events-none border-transparent bg-gray-700/45 text-gray-500',
+    'light:bg-white/60 light:text-slate-400 light:border-slate-200',
+  ),
 };
+
+const ICON_BUTTON_CLASS = clsx(
+  'flex size-7 shrink-0 items-center justify-center rounded-lg',
+  'bg-gray-700 text-gray-300 transition-colors duration-150 ease-out',
+  'light:bg-slate-100 light:text-slate-700',
+  'cursor-pointer hover:bg-gray-600 hover:text-white light:hover:bg-slate-200 light:hover:text-slate-900',
+  'disabled:pointer-events-none disabled:opacity-60',
+  'focus:outline-none data-focus:ring-2 data-focus:ring-gold-300/60',
+);
 
 const Spinner: FC<{ className?: string }> = ({ className }) => (
-  <div className={clsx('shrink-0 animate-spin rounded-full border-2 border-t-transparent', className)} />
+  <span
+    role="status"
+    aria-label="Loading"
+    className={clsx(
+      'border-gold-300/25 border-t-gold-300 light:border-amber-600/25 light:border-t-amber-600',
+      'inline-block shrink-0 animate-spin rounded-full border-2',
+      className,
+    )}
+  />
 );
 
-const renderStatusIcon = (status: SettingRowStatus, idleIcon: ReactNode): ReactNode => {
-  switch (status) {
-    case 'loading':
-      return <Spinner className="size-5 border-blue-400" />;
-    case 'success':
-      return <CheckCircleIcon className="size-5 shrink-0 text-green-400" />;
-    case 'error':
-      return <ExclamationCircleIcon className="size-6 shrink-0 text-red-500" />;
-    default:
-      return idleIcon;
-  }
+const ToneIcon: FC<{ tone: Tone; locked?: boolean }> = ({ tone, locked = false }) => {
+  const className = 'size-3.5 shrink-0';
+
+  if (locked) return <LockClosedIcon className={className} />;
+  if (tone === 'success') return <CheckCircleIcon className={className} />;
+  if (tone === 'error') return <ExclamationCircleIcon className={className} />;
+
+  return <InformationCircleIcon className={className} />;
 };
 
-interface SettingRowContentProps {
-  icon: ReactNode;
-  title: string;
-  description: string;
-  status?: SettingRowStatus;
+interface StatusLineProps {
+  tone: Tone;
+  children: ReactNode;
+  showIcon?: boolean;
+  locked?: boolean;
   dataTag?: string;
 }
 
-const SettingRowContent: FC<SettingRowContentProps> = ({ icon, title, description, status = 'default', dataTag }) => (
-  <div
+const StatusLine: FC<StatusLineProps> = ({ tone, children, showIcon = false, locked = false, dataTag }) => (
+  <p
     data-tag={dataTag}
-    className="flex min-w-0 items-center gap-3"
+    role={tone === 'error' ? 'alert' : undefined}
+    className={clsx('flex min-w-0 items-center gap-1.5 text-xs', TONE_TEXT_CLASS[tone])}
   >
-    <div className="min-w-6">{icon}</div>
-    <div className="min-w-0 text-left">
-      <p className="light:text-gray-600 font-medium text-gray-100">{title}</p>
-      <p className={clsx('light:text-slate-600 truncate text-sm', ROW_DESCRIPTION_COLOR[status])}>{description}</p>
+    {showIcon && (
+      <ToneIcon
+        tone={tone}
+        locked={locked}
+      />
+    )}
+    <span className="truncate">{children}</span>
+  </p>
+);
+
+interface SettingsToggleProps {
+  checked: boolean;
+  disabled?: boolean;
+  label: string;
+  onChange: (checked: boolean) => void;
+  dataTag?: string;
+}
+
+const SettingsToggle: FC<SettingsToggleProps> = ({ checked, disabled = false, label, onChange, dataTag }) => (
+  <Switch
+    data-tag={dataTag}
+    checked={checked}
+    disabled={disabled}
+    onChange={onChange}
+    aria-label={label}
+    className={clsx(
+      'group relative inline-flex h-5 w-11 shrink-0 cursor-pointer items-center rounded-full',
+      'light:bg-slate-300 bg-gray-700 transition-colors duration-200 ease-out',
+      'data-checked:bg-gold-300 light:data-checked:bg-amber-600',
+      'data-disabled:cursor-default data-disabled:opacity-70',
+      'data-focus:ring-gold-300/60 focus:outline-none data-focus:ring-2',
+    )}
+  >
+    <span
+      className={clsx(
+        'light:bg-white size-4 translate-x-0.5 rounded-full bg-gray-400 shadow-sm',
+        'transition-transform duration-200 ease-out',
+        'group-data-checked:light:bg-white group-data-checked:translate-x-6.5 group-data-checked:bg-gray-900',
+      )}
+    />
+  </Switch>
+);
+
+interface SettingsRowProps {
+  title: string;
+  status: ReactNode;
+  children: ReactNode;
+  dataTag?: string;
+}
+
+const SettingsRow: FC<SettingsRowProps> = ({ title, status, children, dataTag }) => (
+  <Field
+    data-tag={dataTag}
+    className={clsx(CARD_CLASS, 'flex min-h-15 items-center justify-between gap-3 px-4 py-3')}
+  >
+    <div className="flex min-w-0 flex-col gap-1">
+      <Label className="light:text-slate-900 cursor-default text-sm font-medium text-gray-200">{title}</Label>
+      {status}
     </div>
-  </div>
+    <div className="flex shrink-0 items-center gap-2.5">{children}</div>
+  </Field>
+);
+
+const ExternalLink: FC<{ href: string; className?: string; children: ReactNode; dataTag?: string }> = ({
+  href,
+  className,
+  children,
+  dataTag,
+}) => (
+  <a
+    data-tag={dataTag}
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={clsx('inline-flex items-center gap-0.5 hover:underline', className)}
+  >
+    {children}
+    <ArrowUpRightIcon
+      aria-hidden="true"
+      className="size-3.5 shrink-0"
+    />
+  </a>
 );
 
 interface SettingsPanelProps {
@@ -91,6 +206,7 @@ interface SettingsPanelProps {
 
 export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.Element => {
   const [licenseKey, setLicenseKey] = useState<string>('');
+  const [isDisconnecting, setIsDisconnecting] = useState(false);
 
   const abortControllerRef = useRef<Nullable<AbortController>>(null);
 
@@ -99,6 +215,7 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
     importData,
     isImporting,
     importErrorMessage,
+    exportErrorMessage,
     isImportSuccess,
     clearImportErrorMessage,
     clearImportSuccessMessage,
@@ -135,57 +252,12 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
   } = useLicenseStore(
     useShallow(state => ({
       isLicenseActivating: state.isLicenseActivating,
-      isLicenseChecking: state.isLicenseChecking,
-      isLicenseChecked: state.isLicenseChecked,
       isLicenseActivated: state.isLicenseActivated,
       activateLicenseErrorMessage: state.activateLicenseErrorMessage,
       activateLicense: state.activateLicense,
       clearLicenseActivationState: state.clearLicenseActivationState,
     })),
   );
-
-  const getImportStatus = (): SettingRowStatus => {
-    if (isImporting) return 'loading';
-    if (importErrorMessage) return 'error';
-    if (isImportSuccess) return 'success';
-    return 'default';
-  };
-
-  const getImportTitle = (): string => {
-    if (importErrorMessage) return 'Import Failed';
-    if (isImportSuccess) return 'Import Successful';
-    return 'Import Backup';
-  };
-
-  const getImportDescription = (): string => {
-    if (importErrorMessage) return importErrorMessage;
-    if (isImporting) return 'Restoring data...';
-    if (isImportSuccess) return 'Data restored successfully';
-    return 'Restore your tracking data';
-  };
-
-  const getSyncStatus = (): SettingRowStatus => {
-    if (syncStatus === SyncStatus.Syncing) return 'loading';
-    if (syncStatus === SyncStatus.Error) return 'error';
-    if (isConnected) return 'success';
-    return 'default';
-  };
-
-  const getSyncDescription = (): string => {
-    if (syncStatus === SyncStatus.Syncing) return 'Syncing...';
-    if (syncStatus === SyncStatus.Error) {
-      return isConnected && syncError ? syncError : 'Failed to connect. Please try again.';
-    }
-    if (isConnected) return formatLastSynced();
-    return 'Sync your data across devices';
-  };
-
-  const formatLastSynced = (): string => {
-    if (!lastSyncedAt) return 'Never synced';
-    const relative = formatRelativeTime(lastSyncedAt);
-
-    return relative ? `Last synced ${relative}` : 'Synced recently';
-  };
 
   // Layout effect so stale errors from the previous session are cleared before the dialog paints
   useLayoutEffect(() => {
@@ -197,6 +269,71 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
     setLicenseKey('');
     clearLicenseActivationState();
   }, [isOpen]);
+
+  const isSyncing = syncStatus === SyncStatus.Syncing;
+  const isSyncError = syncStatus === SyncStatus.Error;
+  // Connect flips isConnected only after it succeeds, so the toggle stays off until then
+  const isConnecting = isSyncing && !isConnected;
+  const isSyncConnected = isConnected && !isDisconnecting;
+
+  const getSyncStatusLine = (): { tone: Tone; text: string; showIcon: boolean } => {
+    if (isConnecting) return { tone: 'muted', text: 'Connecting to Google Drive…', showIcon: false };
+    if (isDisconnecting) return { tone: 'muted', text: 'Turning off sync…', showIcon: false };
+    if (isSyncing) return { tone: 'muted', text: 'Syncing with Google Drive…', showIcon: false };
+    if (isSyncError) {
+      return {
+        tone: 'error',
+        text: isConnected && syncError ? syncError : 'Couldn’t connect. Please try again',
+        showIcon: true,
+      };
+    }
+    if (isConnected) {
+      const relative = lastSyncedAt ? formatRelativeTime(lastSyncedAt) : null;
+      const text = !lastSyncedAt ? 'Never synced' : relative ? `Last synced ${relative}` : 'Synced recently';
+
+      return { tone: 'success', text, showIcon: true };
+    }
+    return { tone: 'muted', text: 'Off · Back up to Google Drive', showIcon: false };
+  };
+
+  const getExportState = (): ActionButtonState => {
+    if (!isLicenseActivated || !activeSeriesId) return 'locked';
+    return 'default';
+  };
+
+  const getImportState = (): ActionButtonState => {
+    if (!isLicenseActivated) return 'locked';
+    if (isImporting) return 'loading';
+    if (importErrorMessage) return 'error';
+    if (isImportSuccess) return 'success';
+    return 'default';
+  };
+
+  const getDataHelper = (): Nullable<{ tone: Tone; text: string; locked?: boolean }> => {
+    if (!isLicenseActivated) {
+      return { tone: 'muted', text: 'Activate a license to export and import data', locked: true };
+    }
+    if (importErrorMessage) return { tone: 'error', text: importErrorMessage };
+    if (exportErrorMessage) return { tone: 'error', text: exportErrorMessage };
+    if (isImportSuccess) return { tone: 'success', text: 'Backup restored successfully' };
+    if (!activeSeriesId) return { tone: 'muted', text: 'Add a series to export your data' };
+    return null;
+  };
+
+  const handleSyncToggle = async (checked: boolean) => {
+    if (checked) {
+      connect();
+      return;
+    }
+
+    setIsDisconnecting(true);
+
+    try {
+      await disconnect();
+    } finally {
+      setIsDisconnecting(false);
+    }
+  };
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     setLicenseKey(event.target.value);
@@ -218,8 +355,45 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
     activateLicense(licenseKey, controller.signal);
   };
 
-  const syncRowStatus = getSyncStatus();
-  const importRowStatus = getImportStatus();
+  const syncLine = getSyncStatusLine();
+  const exportState = getExportState();
+  const importState = getImportState();
+  const dataHelper = getDataHelper();
+
+  const renderImportContent = (): ReactNode => {
+    switch (importState) {
+      case 'locked':
+        return (
+          <>
+            <LockClosedIcon className="size-4 shrink-0" /> Import data
+          </>
+        );
+      case 'loading':
+        return (
+          <>
+            <Spinner className="size-4" /> Restoring…
+          </>
+        );
+      case 'success':
+        return (
+          <>
+            <CheckIcon className="size-4 shrink-0" /> Imported
+          </>
+        );
+      case 'error':
+        return (
+          <>
+            <ExclamationCircleIcon className="size-4 shrink-0" /> Retry import
+          </>
+        );
+      default:
+        return (
+          <>
+            <ArrowUpTrayIcon className="light:text-slate-500 size-4 shrink-0 text-gray-300" /> Import data
+          </>
+        );
+    }
+  };
 
   return (
     <Dialog
@@ -235,33 +409,25 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
     >
       <div
         data-tag="settings__content"
-        className="relative top-[50%] left-[50%] z-50 flex w-[90%] -translate-x-2/4 -translate-y-2/4 items-center justify-center"
+        className="relative top-[50%] left-[50%] z-50 flex w-100 max-w-[calc(100%-2rem)] -translate-x-2/4 -translate-y-2/4 items-center justify-center"
       >
         <DialogPanel
           transition
           className={clsx(
-            'light:bg-gray-300 relative w-full rounded-xl bg-gray-800 p-6 shadow-xl',
-            'min-h-105',
+            'relative w-full rounded-2xl border p-6 shadow-xl',
+            'border-gray-700 bg-gray-800',
+            'light:bg-slate-100 light:border-slate-300',
             'duration-300 ease-out data-closed:transform-[scale(95%)] data-closed:opacity-0',
             'max-h-[calc(var(--spacing-extension-height)-2rem)] scrollbar-thin overflow-x-hidden overflow-y-auto',
           )}
         >
-          {/* Decorative Background Gradient */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+          {/* Decorative glow */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
             <div
               className={clsx(
-                'absolute -top-20 -right-20 size-64 rounded-full opacity-5',
-                'bg-linear-to-br from-blue-500 to-purple-600',
-                'light:from-blue-400 light:to-indigo-500',
-                'blur-3xl',
-              )}
-            />
-            <div
-              className={clsx(
-                'absolute -bottom-16 -left-16 size-56 rounded-full opacity-5',
-                'bg-linear-to-tr from-green-500 to-blue-500',
-                'light:from-green-400 light:to-blue-400',
-                'blur-3xl',
+                'absolute -top-16 -right-30 size-45 rounded-full blur-3xl',
+                'from-gold-300/20 to-gold-500/5 bg-linear-to-br',
+                'light:from-amber-400/20 light:to-amber-600/5',
               )}
             />
           </div>
@@ -282,14 +448,11 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
               <Button
                 onClick={onClose}
                 className={clsx(
-                  'inline-flex items-center',
-                  'rounded-lg p-1.5',
-                  'text-sm text-gray-400',
-                  'bg-transparent',
-                  'cursor-pointer',
+                  'inline-flex size-8 items-center justify-center rounded-lg',
+                  'cursor-pointer bg-transparent text-gray-400',
                   'transition-colors duration-150 ease-out',
                   'data-hover:bg-gray-700 data-hover:text-white',
-                  'light:text-slate-700 light:data-hover:bg-blue-600 light:data-hover:text-slate-100',
+                  'light:text-slate-600 light:data-hover:bg-slate-200 light:data-hover:text-slate-900',
                 )}
                 aria-label="Close settings"
               >
@@ -297,300 +460,252 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
               </Button>
             </div>
 
-            {/* Settings Sections */}
             <div
               data-tag="settings__sections"
-              className="mt-6"
+              className="mt-6 flex flex-col gap-6"
             >
-              {/* License Key Section */}
+              {/* License Key */}
               {!isLicenseActivated && (
                 <section data-tag="settings__license-key">
-                  <h3 className="light:text-slate-600 text-sm font-medium text-gray-400">License key</h3>
+                  <h4 className={SECTION_TITLE_CLASS}>License key</h4>
 
-                  <div className="relative mt-3 pb-6">
-                    <div className="flex justify-between gap-2">
-                      <Field
-                        data-tag="search"
-                        className="relative w-full"
-                      >
-                        <SeenitInput
-                          data-tag="settings__license-input"
-                          type="text"
-                          placeholder="Enter License Key"
-                          value={licenseKey}
-                          className="relative"
-                          onChange={handleInputChange}
-                        />
+                  <div className="flex justify-between gap-2">
+                    <Field
+                      data-tag="settings__license-field"
+                      className="relative w-full"
+                    >
+                      <SeenitInput
+                        data-tag="settings__license-input"
+                        type="text"
+                        placeholder="Enter License Key"
+                        aria-label="License key"
+                        value={licenseKey}
+                        onChange={handleInputChange}
+                      />
 
-                        {licenseKey && !isLicenseActivating && (
-                          <Button
-                            data-tag="search__clear"
-                            type="button"
-                            className={clsx(
-                              'absolute top-1/2 right-3.5 -translate-y-1/2 cursor-pointer',
-                              'text-gray-300 hover:text-gray-200',
-                              'transition-all duration-200 ease-out',
-                              'after:absolute after:top-[-25%] after:left-[-25%] after:h-[150%] after:w-[150%]',
-                              'scale-100 rotate-0 opacity-100',
-                              'light:text-slate-600 light:hover:text-slate-900',
-                            )}
-                            onClick={handleLicenseInputClear}
-                          >
-                            <BackspaceIcon className="size-5" />
-                            <span className="sr-only">Clear input</span>
-                          </Button>
-                        )}
+                      {licenseKey && !isLicenseActivating && (
+                        <Button
+                          data-tag="settings__license-clear"
+                          type="button"
+                          className={clsx(
+                            'absolute top-1/2 right-3.5 -translate-y-1/2 cursor-pointer',
+                            'text-gray-300 hover:text-gray-200',
+                            'light:text-slate-600 light:hover:text-slate-900',
+                          )}
+                          onClick={handleLicenseInputClear}
+                        >
+                          <BackspaceIcon className="size-4" />
+                          <span className="sr-only">Clear input</span>
+                        </Button>
+                      )}
 
-                        {isLicenseActivating && (
-                          <div
-                            data-tag="search__loader"
-                            className={clsx(
-                              'pointer-events-none absolute top-1/2 right-3.5 inline-block size-4 -translate-y-1/2',
-                              'animate-spin rounded-full border-3 border-blue-500 border-t-transparent',
-                            )}
-                            role="status"
-                            aria-label="loading"
-                          >
-                            <span className="sr-only">Loading...</span>
-                          </div>
-                        )}
-                      </Field>
+                      {isLicenseActivating && (
+                        <Spinner className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2" />
+                      )}
+                    </Field>
 
-                      <SeenItButton
-                        disabled={!licenseKey || isLicenseActivating}
-                        colorType="primary"
-                        size="small"
-                        onClick={handleLicenseSubmission}
-                      >
-                        Submit
-                      </SeenItButton>
-                    </div>
-
-                    {activateLicenseErrorMessage && (
-                      <div
-                        className={clsx('absolute bottom-0 flex items-center gap-2')}
-                        role="alert"
-                      >
-                        <div className="light:text-red-600 mt-0.5 size-3 shrink-0 rounded-full bg-red-500"></div>
-                        <p className="light:text-red-600 text-sm text-red-500">{activateLicenseErrorMessage}</p>
-                      </div>
-                    )}
+                    <SeenItButton
+                      data-tag="settings__license-submit"
+                      disabled={!licenseKey || isLicenseActivating}
+                      colorType="primary"
+                      size="small"
+                      onClick={handleLicenseSubmission}
+                    >
+                      Submit
+                    </SeenItButton>
                   </div>
+
+                  {activateLicenseErrorMessage && (
+                    <div className="mt-2">
+                      <StatusLine
+                        tone="error"
+                        showIcon
+                      >
+                        {activateLicenseErrorMessage}
+                      </StatusLine>
+                    </div>
+                  )}
                 </section>
               )}
 
-              {/* Cloud Sync Section */}
-              <section
-                data-tag="settings__cloud-sync"
-                className="mt-2"
-              >
-                <h3 className="light:text-slate-600 text-sm font-medium text-gray-400">Cloud Sync</h3>
-
-                <div className="mt-3">
-                  <div
-                    data-tag="settings__cloud-sync-row"
-                    className={ROW_CONTAINER_CLASS}
-                  >
-                    <SettingRowContent
-                      dataTag="settings__cloud-sync-info"
-                      icon={renderStatusIcon(
-                        syncRowStatus,
-                        <CloudArrowUpIcon className="size-5 shrink-0 text-blue-400" />,
-                      )}
-                      title="Google Drive"
-                      description={getSyncDescription()}
-                      status={syncRowStatus}
-                    />
-
-                    {isConnected ? (
-                      <div className="flex items-center gap-2">
-                        <SeenItButton
-                          data-tag="settings__cloud-sync-sync"
-                          colorType="primary"
-                          size="small"
-                          disabled={syncStatus === SyncStatus.Syncing}
-                          onClick={syncNow}
-                        >
-                          Sync
-                        </SeenItButton>
-                        <SeenItButton
-                          data-tag="settings__cloud-sync-disconnect"
-                          colorType="secondary"
-                          size="small"
-                          disabled={syncStatus === SyncStatus.Syncing}
-                          onClick={disconnect}
-                        >
-                          Disconnect
-                        </SeenItButton>
-                      </div>
-                    ) : (
-                      <SeenItButton
-                        data-tag="settings__cloud-sync-connect"
-                        colorType="primary"
-                        size="small"
-                        disabled={syncStatus === SyncStatus.Syncing}
-                        onClick={connect}
+              {/* Cloud Sync */}
+              <section data-tag="settings__cloud-sync">
+                <h4 className={SECTION_TITLE_CLASS}>Cloud Sync</h4>
+                <SettingsRow
+                  dataTag="settings__cloud-sync-row"
+                  title="Sync across devices"
+                  status={
+                    <StatusLine
+                      dataTag="settings__cloud-sync-status"
+                      tone={syncLine.tone}
+                      showIcon={syncLine.showIcon}
+                    >
+                      {syncLine.text}
+                    </StatusLine>
+                  }
+                >
+                  <div className="flex size-7 shrink-0 items-center justify-center">
+                    {isSyncConnected ? (
+                      <Button
+                        data-tag="settings__cloud-sync-now"
+                        className={ICON_BUTTON_CLASS}
+                        disabled={isSyncing}
+                        onClick={syncNow}
+                        aria-label="Sync now"
+                        title="Sync now"
                       >
-                        {syncStatus === SyncStatus.Error ? 'Reconnect' : 'Connect'}
-                      </SeenItButton>
-                    )}
+                        {isSyncing ? <Spinner className="size-3.5" /> : <ArrowPathIcon className="size-3.5" />}
+                      </Button>
+                    ) : isConnecting || isDisconnecting ? (
+                      <Spinner className="size-3.5" />
+                    ) : null}
                   </div>
-                </div>
+                  <SettingsToggle
+                    dataTag="settings__cloud-sync-toggle"
+                    label="Sync across devices"
+                    checked={isSyncConnected}
+                    disabled={isSyncing || isDisconnecting}
+                    onChange={handleSyncToggle}
+                  />
+                </SettingsRow>
               </section>
 
-              {/* Data Management Section */}
+              {/* Data Management */}
               <section data-tag="settings__data-management">
-                <h3 className={SECTION_TITLE_CLASS}>Data Management</h3>
-                <div className="mt-4 flex flex-col gap-3">
-                  <LockWrapper>
-                    <Button
-                      data-tag="settings__data-export"
-                      onClick={exportData}
-                      disabled={!isLicenseActivated || !activeSeriesId}
-                      className={ROW_BUTTON_CLASS}
-                    >
-                      <SettingRowContent
-                        dataTag="settings__data-export-info"
-                        icon={<ArrowDownTrayIcon className="size-5 shrink-0 text-green-400" />}
-                        title="Export Backup"
-                        description="Save your series tracking data"
-                      />
-                      <span className={ROW_LINK_ACTION_CLASS}>
-                        Export <ArrowRightIcon className="size-3" />
-                      </span>
-                    </Button>
-                  </LockWrapper>
-
-                  <LockWrapper>
-                    <Button
-                      data-tag="settings__data-import"
-                      onClick={importData}
-                      disabled={!isLicenseActivated}
-                      className={clsx(ROW_BUTTON_CLASS, (isImportSuccess || isImporting) && 'pointer-events-none')}
-                    >
-                      <SettingRowContent
-                        dataTag="settings__data-import-info"
-                        icon={renderStatusIcon(
-                          importRowStatus,
-                          <ArrowUpTrayIcon className="size-5 shrink-0 text-blue-400" />,
-                        )}
-                        title={getImportTitle()}
-                        description={getImportDescription()}
-                        status={importRowStatus}
-                      />
-                      {!isImporting && !isImportSuccess && (
-                        <span className={ROW_LINK_ACTION_CLASS}>
-                          <ArrowLeftIcon className="size-3" /> {importErrorMessage ? 'Retry' : 'Import'}
-                        </span>
-                      )}
-                    </Button>
-                  </LockWrapper>
-                </div>
-              </section>
-
-              {/* Appearance Section */}
-              <section data-tag="settings__appearance">
-                <h3 className={SECTION_TITLE_CLASS}>Appearance</h3>
-                <div className="mt-3">
-                  <Field
-                    data-tag="settings__winter-decor"
-                    className={ROW_CONTAINER_CLASS}
+                <h4 className={SECTION_TITLE_CLASS}>Data Management</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    data-tag="settings__data-export"
+                    onClick={exportData}
+                    disabled={exportState === 'locked'}
+                    className={clsx(ACTION_BUTTON_BASE_CLASS, ACTION_BUTTON_STATE_CLASS[exportState])}
                   >
-                    <SettingRowContent
-                      dataTag="settings__winter-decor-info"
-                      icon={<SparklesIcon className="light:text-amber-600 size-5 shrink-0 text-amber-300" />}
-                      title="Winter Decorations"
-                      description="Snowfall and fairy lights in the header"
-                    />
-                    <Switch
-                      data-tag="settings__winter-decor-switch"
-                      checked={isWinterDecorEnabled}
-                      onChange={setWinterDecorEnabled}
-                      aria-label="Winter decorations"
-                      className={clsx(
-                        'group relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full',
-                        'light:bg-slate-400 bg-gray-600 transition-colors duration-200 ease-out',
-                        'light:data-checked:bg-blue-600 data-checked:bg-blue-700',
-                        'focus:outline-none data-focus:ring-2 data-focus:ring-blue-400/60',
-                      )}
-                    >
-                      <span
+                    {!isLicenseActivated ? (
+                      <LockClosedIcon className="size-4 shrink-0" />
+                    ) : (
+                      <ArrowDownTrayIcon
                         className={clsx(
-                          'size-5 translate-x-0.5 rounded-full bg-white shadow-sm',
-                          'transition-transform duration-200 ease-out group-data-checked:translate-x-5.5',
+                          'size-4 shrink-0',
+                          exportState === 'default' && 'light:text-slate-500 text-gray-300',
                         )}
                       />
-                    </Switch>
-                  </Field>
+                    )}
+                    Export data
+                  </Button>
+
+                  <Button
+                    data-tag="settings__data-import"
+                    onClick={importData}
+                    disabled={importState === 'locked' || importState === 'loading' || importState === 'success'}
+                    className={clsx(ACTION_BUTTON_BASE_CLASS, ACTION_BUTTON_STATE_CLASS[importState])}
+                  >
+                    {renderImportContent()}
+                  </Button>
                 </div>
+
+                {dataHelper && (
+                  <div className="mt-2.5">
+                    <StatusLine
+                      dataTag="settings__data-helper"
+                      tone={dataHelper.tone}
+                      locked={dataHelper.locked}
+                      showIcon
+                    >
+                      {dataHelper.text}
+                    </StatusLine>
+                  </div>
+                )}
               </section>
 
-              {/* Connect Section */}
+              {/* Appearance */}
+              <section data-tag="settings__appearance">
+                <h4 className={SECTION_TITLE_CLASS}>Appearance</h4>
+                <SettingsRow
+                  dataTag="settings__winter-decor"
+                  title="Winter decorations"
+                  status={<StatusLine tone="muted">Snowfall & fairy lights in the header</StatusLine>}
+                >
+                  <SettingsToggle
+                    dataTag="settings__winter-decor-switch"
+                    label="Winter decorations"
+                    checked={isWinterDecorEnabled}
+                    onChange={setWinterDecorEnabled}
+                  />
+                </SettingsRow>
+              </section>
+
+              {/* Connect */}
               <section data-tag="settings__connect">
-                <h3 className={SECTION_TITLE_CLASS}>Connect</h3>
-                <div className="mt-3 flex flex-col gap-3">
+                <h4 className={SECTION_TITLE_CLASS}>Connect</h4>
+                <div className="grid grid-cols-2 gap-3">
                   <a
                     data-tag="settings__link-github"
                     href={GITHUB_PROFILE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={ROW_BUTTON_CLASS}
+                    className={clsx(ACTION_BUTTON_BASE_CLASS, ACTION_BUTTON_STATE_CLASS.default)}
                   >
-                    <SettingRowContent
-                      dataTag="settings__link-github-info"
-                      icon={<GitHubIcon className="light:text-slate-800 size-5 shrink-0 text-gray-100" />}
-                      title="GitHub"
-                      description="farengeyt451"
+                    <GitHubIcon className="light:text-slate-700 size-4 shrink-0 text-gray-300" />
+                    GitHub
+                    <ArrowUpRightIcon
+                      aria-hidden="true"
+                      className="-ml-1 size-3.5 shrink-0"
                     />
-                    <span className={ROW_LINK_ACTION_CLASS}>
-                      Open <ArrowTopRightOnSquareIcon className="size-3" />
-                    </span>
                   </a>
-
                   <a
                     data-tag="settings__link-linkedin"
                     href={LINKEDIN_PROFILE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={ROW_BUTTON_CLASS}
+                    className={clsx(ACTION_BUTTON_BASE_CLASS, ACTION_BUTTON_STATE_CLASS.default)}
                   >
-                    <SettingRowContent
-                      dataTag="settings__link-linkedin-info"
-                      icon={<LinkedInIcon className="size-5 shrink-0 text-sky-500" />}
-                      title="LinkedIn"
-                      description="Alexander Kislov"
+                    <LinkedInIcon className="size-4 shrink-0 text-sky-500" />
+                    LinkedIn
+                    <ArrowUpRightIcon
+                      aria-hidden="true"
+                      className="-ml-1 size-3.5 shrink-0"
                     />
-                    <span className={ROW_LINK_ACTION_CLASS}>
-                      Open <ArrowTopRightOnSquareIcon className="size-3" />
-                    </span>
                   </a>
                 </div>
               </section>
 
-              {/* Version */}
-              <div
-                data-tag="settings__version"
-                className="mt-6 flex cursor-default items-center justify-center gap-2"
-              >
-                <span
+              {/* About */}
+              <section data-tag="settings__about">
+                <h4 className={SECTION_TITLE_CLASS}>About</h4>
+                <div
                   className={clsx(
-                    'seenit-wordmark text-base',
-                    'from-gold-100 to-gold-500 bg-linear-to-r',
-                    'light:from-amber-600 light:to-amber-800',
+                    CARD_CLASS,
+                    'border-gold-300/25 light:border-amber-600/30 flex flex-col gap-1.5 border px-4 py-4',
                   )}
                 >
-                  <span className="sr-only">Seenit!</span>
-                </span>
-                <span
-                  className={clsx(
-                    'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
-                    'border-gold-300/30 bg-gold-300/10 text-gold-300 border',
-                    'light:border-amber-700/30 light:bg-amber-600/10 light:text-amber-800',
-                  )}
-                >
-                  v{EXTENSION_VERSION}
-                </span>
-              </div>
+                  <p className="light:text-slate-800 cursor-default text-sm font-medium text-gray-300">
+                    Data provided by{' '}
+                    <ExternalLink
+                      dataTag="settings__link-tvmaze"
+                      href={TVMAZE_URL}
+                      className="light:text-amber-700 text-gold-300"
+                    >
+                      TVmaze
+                    </ExternalLink>
+                  </p>
+                  <p className="light:text-slate-600 cursor-default text-xs text-gray-400">
+                    Show info & images:{' '}
+                    <ExternalLink
+                      dataTag="settings__link-license"
+                      href={CC_BY_SA_URL}
+                      className="light:text-slate-800 text-gray-300"
+                    >
+                      CC BY-SA 4.0
+                    </ExternalLink>
+                  </p>
+                  <p
+                    data-tag="settings__version"
+                    className="light:text-slate-600 mt-1.5 cursor-default text-xs text-gray-400 tabular-nums"
+                  >
+                    Seenit v{EXTENSION_VERSION}
+                  </p>
+                </div>
+              </section>
             </div>
           </div>
         </DialogPanel>

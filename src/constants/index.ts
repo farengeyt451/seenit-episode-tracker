@@ -21,6 +21,10 @@ export const SEARCH_ENDPOINT = `${BASE_SEARCH_URL}/search/shows`;
 
 export const SEASONS_ENDPOINT = `${BASE_SEARCH_URL}/shows/{id}?embed=seasons`;
 
+export const TVMAZE_URL = 'https://www.tvmaze.com';
+
+export const TVMAZE_SHOW_URL = `${TVMAZE_URL}/shows/{id}`;
+
 export const DEFAULT_SEARCH_THROTTLE = 300;
 
 export const SERIES_STORAGE_NAME = 'series-storage';
