@@ -112,6 +112,7 @@ export const EpisodesTracker: FC = (): JSX.Element => {
   }, [seasonsDisplayData]);
 
   const isCompleted = seriesCompletion.isCompleted;
+  const hasEpisodes = seriesCompletion.total > 0;
   const isEnded = activeTrackingSeries?.status === SeriesStatus.Ended;
   const isWinterDecorVisible = useWinterDecorVisible();
 
@@ -226,9 +227,9 @@ export const EpisodesTracker: FC = (): JSX.Element => {
               {/* Seasons */}
               <div
                 data-tag="e-tracker__seasons"
-                className="mt-4 grow"
+                className="mt-4 flex grow flex-col"
               >
-                {seasonsDisplayData && activeSeriesId ? (
+                {seasonsDisplayData && hasEpisodes ? (
                   seasonsDisplayData.map(({ season, totalEpisodes, watchedEpisodes }) => (
                     <div
                       key={season.id}
@@ -259,8 +260,8 @@ export const EpisodesTracker: FC = (): JSX.Element => {
                   ))
                 ) : (
                   <div
-                    tag-name="e-tracker__no-season"
-                    className="flex h-full cursor-default flex-col items-center justify-center"
+                    data-tag="e-tracker__no-episodes"
+                    className="flex flex-1 cursor-default flex-col items-center justify-center pb-10"
                   >
                     <WelcomeTVIcon />
                     <h2
