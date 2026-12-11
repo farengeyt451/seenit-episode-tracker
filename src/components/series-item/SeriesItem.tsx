@@ -118,7 +118,7 @@ export const SeriesItem: FC<SeriesItemProps> = ({
               >
                 {episodesDisplayData.isCompleted && isEnded ? (
                   <span className="inline-flex items-center gap-1">
-                    You've seen it all <SparklesIcon className="size-4" />
+                    You&apos;ve seen it all <SparklesIcon className="size-4" />
                   </span>
                 ) : (
                   <>

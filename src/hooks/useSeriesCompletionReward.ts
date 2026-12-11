@@ -1,14 +1,14 @@
 import { Nullable } from '@/utility-types';
-import { useEffect } from 'react';
-import { useReward } from 'react-rewards';
+import { RefObject, useEffect } from 'react';
+import { balloon, confetti, useReward } from 'react-rewards';
 
 interface UseSeriesCompletionRewardProps {
   isCompleted: boolean;
   isEnded: boolean;
   activeSeriesId: Nullable<number>;
   isRewardShownMap: Record<number, boolean>;
-  balloonsRewardId: string;
-  confettiRewardId: string;
+  balloonsRewardRef: RefObject<HTMLElement | null>;
+  confettiRewardRef: RefObject<HTMLElement | null>;
   setIsRewardShown: (seriesId: number) => void;
 }
 
@@ -18,16 +18,16 @@ export const useSeriesCompletionReward = ({
   activeSeriesId,
   isRewardShownMap,
   setIsRewardShown,
-  balloonsRewardId,
-  confettiRewardId,
+  balloonsRewardRef,
+  confettiRewardRef,
 }: UseSeriesCompletionRewardProps) => {
-  const { reward: balloonsReward, isAnimating: isBalloonsAnimating } = useReward(balloonsRewardId, 'balloons', {
+  const { reward: balloonsReward, isAnimating: isBalloonsAnimating } = useReward(balloonsRewardRef, balloon, {
     spread: 75,
-    elementCount: 10,
+    count: 10,
   });
-  const { reward: confettiReward, isAnimating: isConfettiAnimating } = useReward(confettiRewardId, 'confetti', {
+  const { reward: confettiReward, isAnimating: isConfettiAnimating } = useReward(confettiRewardRef, confetti, {
     spread: 45,
-    elementCount: 50,
+    count: 50,
   });
 
   useEffect(() => {

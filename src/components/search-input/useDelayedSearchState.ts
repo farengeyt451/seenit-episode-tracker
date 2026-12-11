@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 export function useDelayedSearchState(value: boolean, delayMs: number): boolean {
   const [delayedValue, setDelayedValue] = useState(value);
 
+  if (value && !delayedValue) {
+    setDelayedValue(true);
+  }
+
   useEffect(() => {
-    if (value) {
-      setDelayedValue(true);
-      return;
-    }
+    if (value) return;
 
     const timer = setTimeout(() => {
       setDelayedValue(false);

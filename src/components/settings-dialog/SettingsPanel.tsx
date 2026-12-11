@@ -259,6 +259,13 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
     })),
   );
 
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setLicenseKey('');
+  }
+
   // Layout effect so stale errors from the previous session are cleared before the dialog paints
   useLayoutEffect(() => {
     if (!isOpen) return;
@@ -266,8 +273,9 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
     clearImportErrorMessage();
     clearImportSuccessMessage();
     clearSyncError();
-    setLicenseKey('');
     clearLicenseActivationState();
+    // Must only reset on open; the useBackup clearers are not memoized
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const isSyncing = syncStatus === SyncStatus.Syncing;
@@ -702,7 +710,7 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
                     data-tag="settings__version"
                     className="light:text-slate-600 mt-1.5 cursor-default text-xs text-gray-400 tabular-nums"
                   >
-                    Seenit v{EXTENSION_VERSION}
+                    Seenit v{EXTENSION_VERSION} by Alexander Kislov
                   </p>
                 </div>
               </section>

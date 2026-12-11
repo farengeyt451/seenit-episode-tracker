@@ -21,11 +21,6 @@ interface SeasonDisplayData {
   watchedEpisodes: number;
 }
 
-enum RewardId {
-  Balloons = 'balloonsReward',
-  Confetti = 'confettiReward',
-}
-
 export const EpisodesTracker: FC = (): JSX.Element => {
   const {
     isLoading,
@@ -67,6 +62,8 @@ export const EpisodesTracker: FC = (): JSX.Element => {
   );
 
   const dialogRef = useRef<SeenitDialogHandle>(null);
+  const balloonsRewardRef = useRef<HTMLSpanElement>(null);
+  const confettiRewardRef = useRef<HTMLSpanElement>(null);
 
   const activeTrackingSeries: Nullable<TrackingSeries> =
     activeSeriesId && trackingSeriesData ? trackingSeriesData[activeSeriesId] : null;
@@ -124,8 +121,8 @@ export const EpisodesTracker: FC = (): JSX.Element => {
     activeSeriesId,
     isRewardShownMap,
     setIsRewardShown,
-    balloonsRewardId: RewardId.Balloons,
-    confettiRewardId: RewardId.Confetti,
+    balloonsRewardRef,
+    confettiRewardRef,
   });
 
   const handleSeriesRemove = () => {
@@ -277,7 +274,7 @@ export const EpisodesTracker: FC = (): JSX.Element => {
             </>
           ) : (
             <div
-              tag-name="e-tracker__empty-state"
+              data-tag="e-tracker__empty-state"
               className="-mt-10 flex h-full items-center justify-center"
             >
               <EmptySeriesState />
@@ -287,8 +284,8 @@ export const EpisodesTracker: FC = (): JSX.Element => {
       </div>
 
       <div className="absolute bottom-10 z-50 flex w-full justify-center">
-        <span id={RewardId.Balloons}></span>
-        <span id={RewardId.Confetti}></span>
+        <span ref={balloonsRewardRef}></span>
+        <span ref={confettiRewardRef}></span>
       </div>
 
       <SeenitDialog

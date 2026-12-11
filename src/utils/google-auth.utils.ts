@@ -81,13 +81,11 @@ const getExtensionToken = async (interactive: boolean): Promise<string> => {
   }
 
   return new Promise<string>((resolve, reject) => {
-    chrome.identity.getAuthToken({ interactive }, result => {
+    chrome.identity.getAuthToken({ interactive }, token => {
       if (chrome.runtime.lastError) {
         reject(new Error(chrome.runtime.lastError.message ?? 'Failed to get auth token'));
         return;
       }
-      // Older @types/chrome returns string; newer returns GetAuthTokenResult object
-      const token = typeof result === 'string' ? result : result?.token;
       if (!token) {
         reject(new Error('No auth token returned'));
         return;
