@@ -642,38 +642,51 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
                 </SettingsRow>
               </section>
 
-              {/* Connect */}
-              <section data-tag="settings__connect">
-                <h4 className={SECTION_TITLE_CLASS}>Connect</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <a
-                    data-tag="settings__link-github"
-                    href={GITHUB_PROFILE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={clsx(ACTION_BUTTON_BASE_CLASS, ACTION_BUTTON_STATE_CLASS.default)}
+              {/* Author */}
+              <section data-tag="settings__author">
+                <h4 className={SECTION_TITLE_CLASS}>Made by</h4>
+                <div className={clsx(CARD_CLASS, 'flex items-center gap-3 px-4 py-3')}>
+                  <span
+                    aria-hidden="true"
+                    className={clsx(
+                      'flex size-10 shrink-0 cursor-default items-center justify-center rounded-full text-sm font-semibold',
+                      'from-gold-300/25 to-gold-500/10 text-gold-300 ring-gold-300/40 bg-linear-to-br ring-1',
+                      'light:from-amber-400/25 light:to-amber-600/10 light:text-amber-700 light:ring-amber-600/40',
+                    )}
                   >
-                    <GitHubIcon className="light:text-slate-700 size-4 shrink-0 text-gray-300" />
-                    GitHub
-                    <ArrowUpRightIcon
-                      aria-hidden="true"
-                      className="-ml-1 size-3.5 shrink-0"
-                    />
-                  </a>
-                  <a
-                    data-tag="settings__link-linkedin"
-                    href={LINKEDIN_PROFILE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={clsx(ACTION_BUTTON_BASE_CLASS, ACTION_BUTTON_STATE_CLASS.default)}
-                  >
-                    <LinkedInIcon className="size-4 shrink-0 text-sky-500" />
-                    LinkedIn
-                    <ArrowUpRightIcon
-                      aria-hidden="true"
-                      className="-ml-1 size-3.5 shrink-0"
-                    />
-                  </a>
+                    AK
+                  </span>
+
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <p className="light:text-slate-900 cursor-default truncate text-sm font-medium text-gray-200">
+                      Alexander Kislov
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <a
+                      data-tag="settings__link-github"
+                      href={GITHUB_PROFILE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub"
+                      title="GitHub"
+                      className={ICON_BUTTON_CLASS}
+                    >
+                      <GitHubIcon className="size-4" />
+                    </a>
+                    <a
+                      data-tag="settings__link-linkedin"
+                      href={LINKEDIN_PROFILE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn"
+                      title="LinkedIn"
+                      className={ICON_BUTTON_CLASS}
+                    >
+                      <LinkedInIcon className="size-4 text-sky-500" />
+                    </a>
+                  </div>
                 </div>
               </section>
 
@@ -710,7 +723,7 @@ export const SettingsPanel: FC<SettingsPanelProps> = ({ isOpen, onClose }): JSX.
                     data-tag="settings__version"
                     className="light:text-slate-600 mt-1.5 cursor-default text-xs text-gray-400 tabular-nums"
                   >
-                    Seenit v{EXTENSION_VERSION} by Alexander Kislov
+                    Seenit v{EXTENSION_VERSION}
                   </p>
                 </div>
               </section>
