@@ -7,8 +7,8 @@ interface UseSeriesCompletionRewardProps {
   isEnded: boolean;
   activeSeriesId: Nullable<number>;
   isRewardShownMap: Record<number, boolean>;
-  balloonsRewardRef: RefObject<HTMLElement | null>;
-  confettiRewardRef: RefObject<HTMLElement | null>;
+  balloonsRewardRef: RefObject<Nullable<HTMLElement>>;
+  confettiRewardRef: RefObject<Nullable<HTMLElement>>;
   setIsRewardShown: (seriesId: number) => void;
 }
 
