@@ -86,6 +86,7 @@ const getExtensionToken = async (interactive: boolean): Promise<string> => {
         reject(new Error(chrome.runtime.lastError.message ?? 'Failed to get auth token'));
         return;
       }
+
       if (!token) {
         reject(new Error('No auth token returned'));
         return;
