@@ -21,7 +21,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@dnd-kit/helpers": "^0.5.3",
+    "@dnd-kit/helpers": "^0.5.4",
     "@dnd-kit/react": "^0.5.3",
     "@fontsource-variable/inter": "^5.3.1",
     "@headlessui/react": "^2.2.10",
